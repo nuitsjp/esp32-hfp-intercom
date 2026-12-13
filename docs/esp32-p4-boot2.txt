@@ -1,0 +1,87 @@
+app SHA-256 fbe2fe430faeed48df688e67309e9980a8c08d4051323d56658d85c064c67620
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+PANEL RADIO OFF | A IDLE | B IDLE | TEST OK | L=LINK R=SET
+KEYS gpio0=1 gpio35=1
+STATUS ms=326 radio=off heap=210260 low=210260 largest=110592
+KEY A radio=off hold=1
+SLOT A saved
+SLOT B saved
+HCI caps cvsd=1 ev3=1 edr_esco_2m=1 sco_bytes=255 sco_buffers=4 acl_bytes=1021 acl_buffers=9
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=3386 radio=on heap=171380 low=170024 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=0 initial_bad=0 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=0 initial_bad=0 longest_bad=0 tone_samples=0 bursts=0 over100=0
+PANEL RADIO ON | A SAVED | B SAVED | STARTING | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B SAVED | CONNECT A | L= R=
+W (6723) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+STATUS ms=8391 radio=on heap=161984 low=160808 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=0 initial_bad=0 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=0 initial_bad=0 longest_bad=0 tone_samples=0 bursts=0 over100=0
+W (9923) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=13401 radio=on heap=163848 low=156744 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=317 tx=317 done=315 bad=51 fail=0 signal=7 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=48 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=273 tx=273 done=271 bad=22 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STATUS ms=18411 radio=on heap=163848 low=156744 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=985 tx=985 done=983 bad=52 fail=0 signal=7 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=52 initial_bad=48 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=941 tx=941 done=939 bad=25 fail=0 signal=4 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STATUS ms=23421 radio=on heap=163848 low=156744 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=1653 tx=1653 done=1651 bad=61 fail=0 signal=7 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=61 initial_bad=48 longest_bad=1 tone_samples=0 bursts=13 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=1609 tx=1609 done=1607 bad=30 fail=0 signal=4 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=30 initial_bad=21 longest_bad=1 tone_samples=0 bursts=9 over100=0
+KEY A radio=on hold=0
+W (28363) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=2260 tx=2260 done=2258 bad=65 failed=0 purged=0 no_data=65 initial_bad=48 longest_bad=1 tone_samples=0
+W (28373) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B AUDIO | CLOSE A | L= R=
+W (28453) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=2228 tx=2228 done=2225 bad=31 failed=0 purged=0 no_data=31 initial_bad=21 longest_bad=1 tone_samples=0
+W (28463) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | CLOSE B | L= R=
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=28431 radio=on heap=163848 low=156744 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=2260 tx=2260 done=2258 bad=65 fail=0 signal=7 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=65 initial_bad=48 longest_bad=1 tone_samples=0 bursts=17 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=2228 tx=2228 done=2225 bad=31 fail=0 signal=4 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=31 initial_bad=21 longest_bad=1 tone_samples=0 bursts=10 over100=0
+W (29033) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (29063) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+PANEL RADIO ON | A SAVED | B HFP | A LOST | L=LINK R=OFF
+W (29143) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+W (29653) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (29713) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A SAVED | B SAVED | B LOST | L=LINK R=SET
+W (29793) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+W (30203) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+RADIO stopped

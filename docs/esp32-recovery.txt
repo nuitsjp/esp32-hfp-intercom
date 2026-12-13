@@ -1,0 +1,1260 @@
+app SHA-256 fbe2fe430faeed48df688e67309e9980a8c08d4051323d56658d85c064c67620
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+PANEL RADIO OFF | A IDLE | B IDLE | TEST OK | L=LINK R=SET
+KEYS gpio0=1 gpio35=1
+STATUS ms=326 radio=off heap=210260 low=210260 largest=110592
+KEY A radio=off hold=1
+SLOT A saved
+SLOT B saved
+HCI caps cvsd=1 ev3=1 edr_esco_2m=1 sco_bytes=255 sco_buffers=4 acl_bytes=1021 acl_buffers=9
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=3440 radio=on heap=171380 low=170024 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=0 initial_bad=0 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=0 initial_bad=0 longest_bad=0 tone_samples=0 bursts=0 over100=0
+PANEL RADIO ON | A SAVED | B SAVED | STARTING | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B SAVED | CONNECT A | L= R=
+W (7933) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+STATUS ms=8451 radio=on heap=162020 low=160812 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=0 initial_bad=0 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=0 initial_bad=0 longest_bad=0 tone_samples=0 bursts=0 over100=0
+W (11503) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=13461 radio=on heap=163920 low=156832 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=103 tx=103 done=101 bad=21 fail=0 signal=7 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=21 initial_bad=21 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=41 tx=41 done=39 bad=23 fail=0 signal=4 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=23 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STATUS ms=15588 radio=on heap=163920 low=156832 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=387 tx=387 done=385 bad=27 fail=0 signal=7 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=2 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=324 tx=324 done=322 bad=29 fail=0 signal=4 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=29 initial_bad=23 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STATUS ms=17456 radio=on heap=163920 low=156832 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=636 tx=636 done=634 bad=30 fail=0 signal=7 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=29 initial_bad=21 longest_bad=2 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=573 tx=573 done=571 bad=30 fail=0 signal=4 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=30 initial_bad=23 longest_bad=1 tone_samples=0 bursts=7 over100=0
+W (18113) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=672 tx=672 done=670 bad=31 failed=0 purged=0 no_data=30 initial_bad=21 longest_bad=2 tone_samples=0
+W (18133) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | A ENDED | L=TALK R=OFF
+W (18513) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (18553) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+PANEL RADIO ON | A SAVED | B AUDIO | A LOST | L=LINK R=OFF
+W (18623) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+STATUS ms=18471 radio=on heap=166848 low=156832 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=672 tx=672 done=670 bad=31 fail=0 signal=7 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=21 longest_bad=2 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=709 tx=709 done=706 bad=31 fail=0 signal=4 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=31 initial_bad=23 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STATUS ms=18834 radio=on heap=166848 low=156832 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=672 tx=672 done=670 bad=31 fail=0 signal=7 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=21 longest_bad=2 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=757 tx=757 done=754 bad=31 fail=0 signal=4 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=31 initial_bad=23 longest_bad=1 tone_samples=0 bursts=8 over100=0
+KEY A radio=on hold=0
+W (20253) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=894 tx=894 done=891 bad=31 failed=0 purged=0 no_data=31 initial_bad=23 longest_bad=1 tone_samples=0
+W (20263) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A SAVED | B AUDIO | CLOSE B | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B HFP | CONNECT A | L= R=
+STATUS ms=23481 radio=on heap=161748 low=156832 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=672 tx=672 done=670 bad=31 fail=0 signal=7 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=21 longest_bad=2 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=894 tx=894 done=891 bad=31 fail=0 signal=4 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=31 initial_bad=23 longest_bad=1 tone_samples=0 bursts=8 over100=0
+W (24563) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=25300 radio=on heap=163888 low=156752 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=672 tx=672 done=670 bad=31 fail=0 signal=7 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=21 longest_bad=2 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=894 tx=894 done=891 bad=31 fail=0 signal=4 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=31 initial_bad=23 longest_bad=1 tone_samples=0 bursts=8 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=28491 radio=on heap=163888 low=156752 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=343 tx=343 done=341 bad=45 fail=0 signal=8 gap_ms=12 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=45 initial_bad=44 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=299 tx=299 done=297 bad=26 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STATUS ms=28695 radio=on heap=163888 low=156752 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=370 tx=370 done=368 bad=45 fail=0 signal=8 gap_ms=12 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=45 initial_bad=44 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=326 tx=326 done=324 bad=26 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STATUS ms=30571 radio=on heap=163888 low=156752 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=620 tx=620 done=618 bad=47 fail=0 signal=8 gap_ms=12 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=47 initial_bad=44 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=576 tx=576 done=574 bad=26 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+W (31233) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=613 tx=613 done=611 bad=26 failed=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0
+W (31243) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B HFP | B ENDED | L=TALK R=OFF
+W (31613) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (31683) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A AUDIO | B SAVED | B LOST | L=LINK R=OFF
+W (31753) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+STATUS ms=31866 radio=on heap=166772 low=156752 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=793 tx=793 done=790 bad=47 fail=0 signal=8 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=47 initial_bad=44 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=613 tx=613 done=611 bad=26 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+KEY A radio=on hold=0
+W (33203) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=919 tx=919 done=916 bad=47 failed=0 purged=0 no_data=47 initial_bad=44 longest_bad=1 tone_samples=0
+W (33213) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B SAVED | CLOSE A | L= R=
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+STATUS ms=33501 radio=on heap=161704 low=156752 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=919 tx=919 done=916 bad=47 fail=0 signal=8 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=47 initial_bad=44 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=613 tx=613 done=611 bad=26 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+W (36803) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=37524 radio=on heap=163864 low=156676 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=919 tx=919 done=916 bad=47 fail=0 signal=8 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=47 initial_bad=44 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=613 tx=613 done=611 bad=26 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=38551 radio=on heap=163864 low=156676 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=56 tx=56 done=54 bad=45 fail=0 signal=1 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=45 initial_bad=45 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=11 tx=11 done=9 bad=11 fail=0 signal=0 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=11 initial_bad=11 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STATUS ms=40923 radio=on heap=163864 low=156676 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=372 tx=372 done=370 bad=46 fail=0 signal=2 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=46 initial_bad=45 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=327 tx=327 done=325 bad=22 fail=0 signal=3 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STATUS ms=42802 radio=on heap=163864 low=156676 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=622 tx=622 done=620 bad=47 fail=0 signal=2 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=47 initial_bad=45 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=578 tx=578 done=576 bad=23 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+W (43563) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=671 tx=671 done=669 bad=48 failed=0 purged=0 no_data=48 initial_bad=45 longest_bad=1 tone_samples=0
+W (43573) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | A ENDED | L=TALK R=OFF
+STATUS ms=43561 radio=on heap=163864 low=156676 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=671 tx=671 done=669 bad=48 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=48 initial_bad=45 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=679 tx=679 done=676 bad=23 fail=0 signal=3 gap_ms=13 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+W (43993) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (44033) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+PANEL RADIO ON | A SAVED | B AUDIO | A LOST | L=LINK R=OFF
+W (44103) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+STATUS ms=44379 radio=on heap=166832 low=156676 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=671 tx=671 done=669 bad=48 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=48 initial_bad=45 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=788 tx=788 done=785 bad=24 fail=0 signal=3 gap_ms=13 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+KEY A radio=on hold=0
+W (45883) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=937 tx=937 done=934 bad=24 failed=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0
+W (45893) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A SAVED | B AUDIO | CLOSE B | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B HFP | CONNECT A | L= R=
+W (48913) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+STATUS ms=48571 radio=on heap=161092 low=156676 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=671 tx=671 done=669 bad=48 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=48 initial_bad=45 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=937 tx=937 done=934 bad=24 fail=0 signal=3 gap_ms=13 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=49744 radio=on heap=163828 low=156676 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=671 tx=671 done=669 bad=48 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=48 initial_bad=45 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=937 tx=937 done=934 bad=24 fail=0 signal=3 gap_ms=13 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=53186 radio=on heap=163828 low=156676 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=367 tx=367 done=365 bad=25 fail=0 signal=7 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=23 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=321 tx=321 done=319 bad=25 fail=0 signal=2 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STATUS ms=53581 radio=on heap=163828 low=156676 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=420 tx=420 done=418 bad=25 fail=0 signal=7 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=23 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=374 tx=374 done=372 bad=25 fail=0 signal=2 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STATUS ms=55141 radio=on heap=163828 low=156676 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=627 tx=627 done=625 bad=26 fail=0 signal=7 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=23 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=582 tx=582 done=580 bad=26 fail=0 signal=2 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+W (55893) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=631 tx=631 done=629 bad=26 failed=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0
+W (55913) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B HFP | B ENDED | L=TALK R=OFF
+W (56383) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (56443) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A AUDIO | B SAVED | B LOST | L=LINK R=OFF
+W (56513) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+STATUS ms=56782 radio=on heap=166784 low=156676 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=846 tx=846 done=843 bad=26 fail=0 signal=7 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=23 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=631 tx=631 done=629 bad=26 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+KEY A radio=on hold=0
+W (58213) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=985 tx=985 done=982 bad=26 failed=0 purged=0 no_data=26 initial_bad=23 longest_bad=1 tone_samples=0
+W (58223) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B SAVED | CLOSE A | L= R=
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+STATUS ms=58591 radio=on heap=161680 low=156676 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=985 tx=985 done=982 bad=26 fail=0 signal=7 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=23 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=631 tx=631 done=629 bad=26 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+W (61573) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=62460 radio=on heap=163792 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=985 tx=985 done=982 bad=26 fail=0 signal=7 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=23 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=631 tx=631 done=629 bad=26 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=63601 radio=on heap=163792 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=60 tx=60 done=58 bad=44 fail=0 signal=2 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=44 initial_bad=44 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=15 tx=15 done=13 bad=15 fail=0 signal=0 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=15 initial_bad=15 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STATUS ms=65961 radio=on heap=163792 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=374 tx=374 done=372 bad=50 fail=0 signal=5 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=50 initial_bad=44 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=330 tx=330 done=328 bad=23 fail=0 signal=6 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=22 initial_bad=22 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STATUS ms=67923 radio=on heap=163792 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=636 tx=636 done=634 bad=55 fail=0 signal=5 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=53 initial_bad=44 longest_bad=1 tone_samples=0 bursts=11 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=591 tx=591 done=589 bad=25 fail=0 signal=7 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (68763) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=695 tx=695 done=693 bad=55 failed=0 purged=0 no_data=53 initial_bad=44 longest_bad=1 tone_samples=0
+W (68773) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | A ENDED | L=TALK R=OFF
+STATUS ms=68611 radio=on heap=163792 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=695 tx=695 done=693 bad=55 fail=0 signal=5 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=53 initial_bad=44 longest_bad=1 tone_samples=0 bursts=11 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=683 tx=683 done=680 bad=25 fail=0 signal=7 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (69223) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (69263) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+PANEL RADIO ON | A SAVED | B AUDIO | A LOST | L=LINK R=OFF
+W (69333) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+STATUS ms=69595 radio=on heap=166784 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=695 tx=695 done=693 bad=55 fail=0 signal=5 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=53 initial_bad=44 longest_bad=1 tone_samples=0 bursts=11 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=814 tx=814 done=811 bad=25 fail=0 signal=7 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+KEY A radio=on hold=0
+W (71023) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=953 tx=953 done=950 bad=25 failed=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0
+W (71033) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A SAVED | B AUDIO | CLOSE B | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B HFP | CONNECT A | L= R=
+STATUS ms=73621 radio=on heap=161684 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=695 tx=695 done=693 bad=55 fail=0 signal=5 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=53 initial_bad=44 longest_bad=1 tone_samples=0 bursts=11 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=953 tx=953 done=950 bad=25 fail=0 signal=7 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (74483) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=75286 radio=on heap=163776 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=695 tx=695 done=693 bad=55 fail=0 signal=5 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=53 initial_bad=44 longest_bad=1 tone_samples=0 bursts=11 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=953 tx=953 done=950 bad=25 fail=0 signal=7 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=78631 radio=on heap=163776 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=354 tx=354 done=352 bad=28 fail=0 signal=8 gap_ms=12 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=28 initial_bad=22 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=312 tx=312 done=310 bad=24 fail=0 signal=2 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STATUS ms=78643 radio=on heap=163776 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=355 tx=355 done=353 bad=28 fail=0 signal=8 gap_ms=12 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=28 initial_bad=22 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=314 tx=314 done=312 bad=24 fail=0 signal=2 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STATUS ms=80552 radio=on heap=163776 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=610 tx=610 done=608 bad=32 fail=0 signal=8 gap_ms=12 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=32 initial_bad=22 longest_bad=1 tone_samples=0 bursts=10 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=568 tx=568 done=566 bad=26 fail=0 signal=2 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+W (81313) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=618 tx=618 done=616 bad=26 failed=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0
+W (81333) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B HFP | B ENDED | L=TALK R=OFF
+W (81793) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (81863) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A AUDIO | B SAVED | B LOST | L=LINK R=OFF
+W (81933) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+STATUS ms=82198 radio=on heap=166752 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=829 tx=829 done=826 bad=32 fail=0 signal=8 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=32 initial_bad=22 longest_bad=1 tone_samples=0 bursts=10 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=618 tx=618 done=616 bad=26 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+KEY A radio=on hold=0
+W (83783) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=988 tx=988 done=985 bad=32 failed=0 purged=0 no_data=32 initial_bad=22 longest_bad=1 tone_samples=0
+W (83793) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B SAVED | CLOSE A | L= R=
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+STATUS ms=83641 radio=on heap=161676 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=988 tx=988 done=985 bad=32 fail=0 signal=8 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=32 initial_bad=22 longest_bad=1 tone_samples=0 bursts=10 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=618 tx=618 done=616 bad=26 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+W (86983) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=87836 radio=on heap=163768 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=988 tx=988 done=985 bad=32 fail=0 signal=8 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=32 initial_bad=22 longest_bad=1 tone_samples=0 bursts=10 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=618 tx=618 done=616 bad=26 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+STATUS ms=88651 radio=on heap=163768 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=16 tx=16 done=14 bad=16 fail=0 signal=0 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=16 initial_bad=16 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=0 initial_bad=0 longest_bad=0 tone_samples=0 bursts=0 over100=0
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=91213 radio=on heap=163768 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=357 tx=357 done=355 bad=49 fail=0 signal=2 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=49 initial_bad=43 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=318 tx=318 done=316 bad=24 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=93168 radio=on heap=163768 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=618 tx=618 done=616 bad=51 fail=0 signal=2 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=578 tx=578 done=576 bad=24 fail=0 signal=3 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0 bursts=2 over100=0
+W (93923) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=667 tx=667 done=665 bad=51 failed=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0
+W (93943) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | A ENDED | L=TALK R=OFF
+STATUS ms=93661 radio=on heap=163768 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=667 tx=667 done=665 bad=51 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=644 tx=644 done=641 bad=25 fail=0 signal=3 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (94353) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (94393) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+PANEL RADIO ON | A SAVED | B AUDIO | A LOST | L=LINK R=OFF
+W (94463) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+STATUS ms=94727 radio=on heap=166776 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=667 tx=667 done=665 bad=51 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=786 tx=786 done=783 bad=25 fail=0 signal=3 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+KEY A radio=on hold=0
+W (96153) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=924 tx=924 done=921 bad=25 failed=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0
+W (96163) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A SAVED | B AUDIO | CLOSE B | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B HFP | CONNECT A | L= R=
+STATUS ms=98671 radio=on heap=161676 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=667 tx=667 done=665 bad=51 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=924 tx=924 done=921 bad=25 fail=0 signal=3 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (100093) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=100869 radio=on heap=163832 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=667 tx=667 done=665 bad=51 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=924 tx=924 done=921 bad=25 fail=0 signal=3 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=103681 radio=on heap=163832 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=282 tx=282 done=280 bad=23 fail=0 signal=6 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=237 tx=237 done=235 bad=23 fail=0 signal=3 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=104373 radio=on heap=163832 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=374 tx=374 done=372 bad=24 fail=0 signal=6 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=329 tx=329 done=327 bad=23 fail=0 signal=3 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=106256 radio=on heap=163832 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=625 tx=625 done=623 bad=26 fail=0 signal=6 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=581 tx=581 done=579 bad=25 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+W (107013) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=630 tx=630 done=628 bad=25 failed=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0
+W (107033) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B HFP | B ENDED | L=TALK R=OFF
+W (107503) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (107563) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A AUDIO | B SAVED | B LOST | L=LINK R=OFF
+W (107633) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+STATUS ms=107819 radio=on heap=166836 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=833 tx=833 done=830 bad=26 fail=0 signal=6 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=630 tx=630 done=628 bad=25 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STATUS ms=108691 radio=on heap=166836 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=949 tx=949 done=946 bad=26 fail=0 signal=6 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=630 tx=630 done=628 bad=25 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+KEY A radio=on hold=0
+W (109253) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=972 tx=972 done=969 bad=26 failed=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0
+W (109283) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B SAVED | CLOSE A | L= R=
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+W (112693) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=113546 radio=on heap=163860 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=972 tx=972 done=969 bad=26 fail=0 signal=6 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=630 tx=630 done=628 bad=25 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STATUS ms=113701 radio=on heap=163860 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=972 tx=972 done=969 bad=26 fail=0 signal=6 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=630 tx=630 done=628 bad=25 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=117120 radio=on heap=163860 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=373 tx=373 done=371 bad=48 fail=0 signal=4 gap_ms=10 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=47 initial_bad=43 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=329 tx=329 done=327 bad=24 fail=0 signal=4 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STATUS ms=118711 radio=on heap=163860 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=585 tx=585 done=583 bad=48 fail=0 signal=6 gap_ms=10 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=47 initial_bad=43 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=541 tx=541 done=539 bad=26 fail=0 signal=6 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STATUS ms=119002 radio=on heap=163860 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=624 tx=624 done=622 bad=51 fail=0 signal=6 gap_ms=10 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=49 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=580 tx=580 done=578 bad=26 fail=0 signal=7 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+W (119753) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=673 tx=673 done=671 bad=51 failed=0 purged=0 no_data=49 initial_bad=43 longest_bad=1 tone_samples=0
+W (119773) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | A ENDED | L=TALK R=OFF
+W (120213) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (120253) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+PANEL RADIO ON | A SAVED | B AUDIO | A LOST | L=LINK R=OFF
+W (120323) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+STATUS ms=120589 radio=on heap=166780 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=673 tx=673 done=671 bad=51 fail=0 signal=7 gap_ms=10 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=49 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=792 tx=792 done=789 bad=27 fail=0 signal=8 gap_ms=15 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=6 over100=0
+KEY A radio=on hold=0
+W (122013) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=929 tx=929 done=926 bad=28 failed=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0
+W (122023) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A SAVED | B AUDIO | CLOSE B | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B HFP | CONNECT A | L= R=
+STATUS ms=123721 radio=on heap=161668 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=673 tx=673 done=671 bad=51 fail=0 signal=7 gap_ms=10 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=49 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=929 tx=929 done=926 bad=28 fail=0 signal=8 gap_ms=15 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=7 over100=0
+W (125683) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=126416 radio=on heap=163840 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=673 tx=673 done=671 bad=51 fail=0 signal=7 gap_ms=10 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=49 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=929 tx=929 done=926 bad=28 fail=0 signal=8 gap_ms=15 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=7 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=128731 radio=on heap=163840 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=217 tx=217 done=215 bad=34 fail=0 signal=9 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=34 initial_bad=33 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=172 tx=172 done=170 bad=22 fail=0 signal=2 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STATUS ms=129906 radio=on heap=163840 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=373 tx=373 done=371 bad=34 fail=0 signal=9 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=34 initial_bad=33 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=329 tx=329 done=327 bad=22 fail=0 signal=2 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STATUS ms=131855 radio=on heap=163840 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=633 tx=633 done=631 bad=36 fail=0 signal=10 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=36 initial_bad=33 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=589 tx=589 done=587 bad=24 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (132613) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=638 tx=638 done=636 bad=25 failed=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0
+W (132623) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B HFP | TALKING | L=END R=OFF
+PANEL RADIO ON | A AUDIO | B HFP | B ENDED | L=TALK R=OFF
+W (133013) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (133083) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A AUDIO | B SAVED | B LOST | L=LINK R=OFF
+W (133153) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+STATUS ms=133327 radio=on heap=166776 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=829 tx=829 done=826 bad=36 fail=0 signal=10 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=36 initial_bad=33 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=638 tx=638 done=636 bad=25 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STATUS ms=133741 radio=on heap=166776 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=884 tx=884 done=881 bad=36 fail=0 signal=10 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=36 initial_bad=33 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=638 tx=638 done=636 bad=25 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+KEY A radio=on hold=0
+W (134693) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=959 tx=959 done=956 bad=36 failed=0 purged=0 no_data=36 initial_bad=33 longest_bad=1 tone_samples=0
+W (134703) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B SAVED | CLOSE A | L= R=
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+W (138213) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=138751 radio=on heap=163872 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=959 tx=959 done=956 bad=36 fail=0 signal=10 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=36 initial_bad=33 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=638 tx=638 done=636 bad=25 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STATUS ms=138954 radio=on heap=163872 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=959 tx=959 done=956 bad=36 fail=0 signal=10 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=36 initial_bad=33 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=638 tx=638 done=636 bad=25 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=142304 radio=on heap=163872 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=365 tx=365 done=363 bad=50 fail=0 signal=2 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=50 initial_bad=43 longest_bad=1 tone_samples=0 bursts=7 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=321 tx=321 done=319 bad=24 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=143761 radio=on heap=163872 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=559 tx=559 done=557 bad=51 fail=0 signal=2 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=515 tx=515 done=513 bad=25 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STATUS ms=144205 radio=on heap=163872 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=619 tx=619 done=617 bad=51 fail=0 signal=2 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=574 tx=574 done=572 bad=25 fail=0 signal=3 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (144883) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=657 tx=657 done=655 bad=52 failed=0 purged=0 no_data=52 initial_bad=43 longest_bad=1 tone_samples=0
+W (144893) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | A ENDED | L=TALK R=OFF
+W (145243) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (145283) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+W (145353) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+PANEL RADIO ON | A SAVED | B AUDIO | A LOST | L=LINK R=OFF
+STATUS ms=145528 radio=on heap=166828 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=657 tx=657 done=655 bad=52 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=52 initial_bad=43 longest_bad=1 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=751 tx=751 done=748 bad=25 fail=0 signal=3 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+KEY A radio=on hold=0
+W (146883) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=879 tx=879 done=876 bad=25 failed=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0
+W (146893) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A SAVED | B AUDIO | CLOSE B | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B HFP | CONNECT A | L= R=
+STATUS ms=148771 radio=on heap=161732 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=657 tx=657 done=655 bad=52 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=52 initial_bad=43 longest_bad=1 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=879 tx=879 done=876 bad=25 fail=0 signal=3 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (149993) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=150732 radio=on heap=163844 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=657 tx=657 done=655 bad=52 fail=0 signal=2 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=52 initial_bad=43 longest_bad=1 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=879 tx=879 done=876 bad=25 fail=0 signal=3 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=153781 radio=on heap=163844 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=325 tx=325 done=323 bad=45 fail=0 signal=6 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=45 initial_bad=44 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=280 tx=280 done=278 bad=29 fail=0 signal=2 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=29 initial_bad=27 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=154134 radio=on heap=163844 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=372 tx=372 done=370 bad=45 fail=0 signal=6 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=45 initial_bad=44 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=327 tx=327 done=325 bad=29 fail=0 signal=2 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=29 initial_bad=27 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=156020 radio=on heap=163844 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=623 tx=623 done=621 bad=49 fail=0 signal=6 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=49 initial_bad=44 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=579 tx=579 done=577 bad=30 fail=0 signal=2 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=30 initial_bad=27 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (156763) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=626 tx=626 done=624 bad=30 failed=0 purged=0 no_data=30 initial_bad=27 longest_bad=1 tone_samples=0
+W (156783) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B HFP | B ENDED | L=TALK R=OFF
+W (157153) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (157223) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A AUDIO | B SAVED | B LOST | L=LINK R=OFF
+W (157293) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+STATUS ms=157466 radio=on heap=166796 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=816 tx=816 done=813 bad=49 fail=0 signal=6 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=49 initial_bad=44 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=626 tx=626 done=624 bad=30 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=27 longest_bad=1 tone_samples=0 bursts=3 over100=0
+KEY A radio=on hold=0
+W (158803) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=942 tx=942 done=939 bad=49 failed=0 purged=0 no_data=49 initial_bad=44 longest_bad=1 tone_samples=0
+W (158843) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B SAVED | CLOSE A | L= R=
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+STATUS ms=158791 radio=on heap=161692 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=942 tx=942 done=939 bad=49 fail=0 signal=6 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=49 initial_bad=44 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=626 tx=626 done=624 bad=30 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=27 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (162353) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=163074 radio=on heap=163832 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=942 tx=942 done=939 bad=49 fail=0 signal=6 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=49 initial_bad=44 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=626 tx=626 done=624 bad=30 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=27 longest_bad=1 tone_samples=0 bursts=3 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+STATUS ms=163821 radio=on heap=163832 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=7 tx=7 done=5 bad=7 fail=0 signal=0 gap_ms=9 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=7 initial_bad=7 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=0 initial_bad=0 longest_bad=0 tone_samples=0 bursts=0 over100=0
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=166503 radio=on heap=163832 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=365 tx=365 done=363 bad=50 fail=0 signal=6 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=50 initial_bad=43 longest_bad=2 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=322 tx=322 done=320 bad=23 fail=0 signal=3 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=168462 radio=on heap=163832 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=626 tx=626 done=624 bad=52 fail=0 signal=6 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=52 initial_bad=43 longest_bad=2 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=584 tx=584 done=582 bad=24 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STATUS ms=168831 radio=on heap=163832 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=675 tx=675 done=673 bad=52 fail=0 signal=6 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=52 initial_bad=43 longest_bad=2 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=633 tx=633 done=631 bad=24 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (169223) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=675 tx=675 done=673 bad=52 failed=0 purged=0 no_data=52 initial_bad=43 longest_bad=2 tone_samples=0
+W (169273) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | A ENDED | L=TALK R=OFF
+W (169703) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (169743) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+PANEL RADIO ON | A SAVED | B AUDIO | A LOST | L=LINK R=OFF
+W (169813) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+STATUS ms=170002 radio=on heap=166796 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=675 tx=675 done=673 bad=52 fail=0 signal=6 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=52 initial_bad=43 longest_bad=2 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=789 tx=789 done=782 bad=25 fail=0 signal=3 gap_ms=42 q=0 peak=0 drop=0 missing=0 waiting=0 purged=3 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+KEY A radio=on hold=0
+W (171433) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=928 tx=928 done=921 bad=26 failed=0 purged=3 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0
+W (171443) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A SAVED | B AUDIO | CLOSE B | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B HFP | CONNECT A | L= R=
+STATUS ms=173841 radio=on heap=161716 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=675 tx=675 done=673 bad=52 fail=0 signal=6 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=52 initial_bad=43 longest_bad=2 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=928 tx=928 done=921 bad=26 fail=0 signal=3 gap_ms=42 q=0 peak=0 drop=0 missing=0 waiting=0 purged=3 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+W (174323) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=175208 radio=on heap=163872 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=675 tx=675 done=673 bad=52 fail=0 signal=6 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=52 initial_bad=43 longest_bad=2 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=928 tx=928 done=921 bad=26 fail=0 signal=3 gap_ms=42 q=0 peak=0 drop=0 missing=0 waiting=0 purged=3 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=178608 radio=on heap=163872 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=362 tx=362 done=360 bad=35 fail=0 signal=7 gap_ms=10 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=35 initial_bad=32 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=320 tx=320 done=318 bad=26 fail=0 signal=2 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STATUS ms=178851 radio=on heap=163872 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=394 tx=394 done=392 bad=35 fail=0 signal=7 gap_ms=10 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=35 initial_bad=32 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=353 tx=353 done=351 bad=26 fail=0 signal=2 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STATUS ms=180570 radio=on heap=163872 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=623 tx=623 done=621 bad=38 fail=0 signal=7 gap_ms=10 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=38 initial_bad=32 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=582 tx=582 done=580 bad=30 fail=0 signal=2 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=30 initial_bad=21 longest_bad=1 tone_samples=0 bursts=9 over100=0
+W (181323) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=631 tx=631 done=629 bad=30 failed=0 purged=0 no_data=30 initial_bad=21 longest_bad=1 tone_samples=0
+W (181333) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B HFP | B ENDED | L=TALK R=OFF
+W (181813) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (181873) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A AUDIO | B SAVED | B LOST | L=LINK R=OFF
+W (181943) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+STATUS ms=182204 radio=on heap=166800 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=841 tx=841 done=838 bad=38 fail=0 signal=7 gap_ms=18 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=38 initial_bad=32 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=631 tx=631 done=629 bad=30 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=21 longest_bad=1 tone_samples=0 bursts=9 over100=0
+KEY A radio=on hold=0
+W (183713) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=990 tx=990 done=987 bad=38 failed=0 purged=0 no_data=38 initial_bad=32 longest_bad=1 tone_samples=0
+W (183723) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B SAVED | CLOSE A | L= R=
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+STATUS ms=183861 radio=on heap=161744 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=990 tx=990 done=987 bad=38 fail=0 signal=7 gap_ms=18 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=38 initial_bad=32 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=631 tx=631 done=629 bad=30 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=21 longest_bad=1 tone_samples=0 bursts=9 over100=0
+W (187003) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=187755 radio=on heap=163876 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=990 tx=990 done=987 bad=38 fail=0 signal=7 gap_ms=18 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=38 initial_bad=32 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=631 tx=631 done=629 bad=30 fail=0 signal=2 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=21 longest_bad=1 tone_samples=0 bursts=9 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=188871 radio=on heap=163876 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=56 tx=56 done=54 bad=45 fail=0 signal=1 gap_ms=12 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=45 initial_bad=44 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=15 tx=15 done=13 bad=15 fail=0 signal=0 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=15 initial_bad=15 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STATUS ms=191300 radio=on heap=163876 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=380 tx=380 done=378 bad=49 fail=0 signal=2 gap_ms=12 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=49 initial_bad=44 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=339 tx=339 done=337 bad=22 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STATUS ms=193186 radio=on heap=163876 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=631 tx=631 done=629 bad=51 fail=0 signal=2 gap_ms=12 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=44 longest_bad=1 tone_samples=0 bursts=7 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=590 tx=590 done=588 bad=25 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+W (193943) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=681 tx=681 done=679 bad=51 failed=0 purged=0 no_data=51 initial_bad=44 longest_bad=1 tone_samples=0
+W (193953) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | A ENDED | L=TALK R=OFF
+STATUS ms=193881 radio=on heap=163876 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=681 tx=681 done=679 bad=51 fail=0 signal=2 gap_ms=12 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=44 longest_bad=1 tone_samples=0 bursts=7 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=683 tx=683 done=680 bad=25 fail=0 signal=3 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+W (194413) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (194453) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+W (194523) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+PANEL RADIO ON | A SAVED | B AUDIO | A LOST | L=LINK R=OFF
+STATUS ms=194790 radio=on heap=166816 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=681 tx=681 done=679 bad=51 fail=0 signal=2 gap_ms=12 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=44 longest_bad=1 tone_samples=0 bursts=7 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=804 tx=804 done=801 bad=25 fail=0 signal=3 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+KEY A radio=on hold=0
+W (196223) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=943 tx=943 done=940 bad=25 failed=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0
+W (196233) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A SAVED | B AUDIO | CLOSE B | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B HFP | CONNECT A | L= R=
+STATUS ms=198891 radio=on heap=161740 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=681 tx=681 done=679 bad=51 fail=0 signal=2 gap_ms=12 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=44 longest_bad=1 tone_samples=0 bursts=7 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=943 tx=943 done=940 bad=25 fail=0 signal=3 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+W (199923) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=200809 radio=on heap=163836 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=681 tx=681 done=679 bad=51 fail=0 signal=2 gap_ms=12 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=44 longest_bad=1 tone_samples=0 bursts=7 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=943 tx=943 done=940 bad=25 fail=0 signal=3 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=203901 radio=on heap=163836 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=319 tx=319 done=317 bad=24 fail=0 signal=6 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=277 tx=277 done=275 bad=21 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=21 initial_bad=21 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STATUS ms=204356 radio=on heap=163836 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=380 tx=380 done=378 bad=24 fail=0 signal=6 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=22 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=338 tx=338 done=336 bad=21 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=21 initial_bad=21 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STATUS ms=206324 radio=on heap=163836 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=642 tx=642 done=640 bad=26 fail=0 signal=6 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=22 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=600 tx=600 done=598 bad=23 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+W (207153) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=659 tx=659 done=657 bad=23 failed=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0
+W (207183) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B HFP | B ENDED | L=TALK R=OFF
+W (207653) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (207723) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A AUDIO | B SAVED | B LOST | L=LINK R=OFF
+W (207793) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+STATUS ms=208053 radio=on heap=166800 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=873 tx=873 done=870 bad=26 fail=0 signal=6 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=22 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=659 tx=659 done=657 bad=23 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=208911 radio=on heap=166800 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=987 tx=987 done=984 bad=26 fail=0 signal=6 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=22 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=659 tx=659 done=657 bad=23 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+KEY A radio=on hold=0
+W (209473) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=1010 tx=1010 done=1007 bad=26 failed=0 purged=0 no_data=26 initial_bad=22 longest_bad=1 tone_samples=0
+W (209483) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B SAVED | CLOSE A | L= R=
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+W (212873) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=213654 radio=on heap=163816 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=1010 tx=1010 done=1007 bad=26 fail=0 signal=6 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=22 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=659 tx=659 done=657 bad=23 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=213921 radio=on heap=163816 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=1010 tx=1010 done=1007 bad=26 fail=0 signal=6 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=22 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=659 tx=659 done=657 bad=23 fail=0 signal=3 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=217268 radio=on heap=163816 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=385 tx=385 done=383 bad=48 fail=0 signal=6 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=48 initial_bad=43 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=341 tx=341 done=339 bad=21 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=21 initial_bad=21 longest_bad=0 tone_samples=0 bursts=0 over100=0
+STATUS ms=218931 radio=on heap=163816 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=607 tx=607 done=605 bad=51 fail=0 signal=6 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=563 tx=563 done=561 bad=22 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STATUS ms=219148 radio=on heap=163816 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=636 tx=636 done=634 bad=51 fail=0 signal=6 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=592 tx=592 done=590 bad=22 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0 bursts=1 over100=0
+W (219903) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=685 tx=685 done=683 bad=51 failed=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0
+W (219923) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | A ENDED | L=TALK R=OFF
+W (220353) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (220393) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+PANEL RADIO ON | A SAVED | B AUDIO | A LOST | L=LINK R=OFF
+W (220463) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+STATUS ms=220655 radio=on heap=166792 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=685 tx=685 done=683 bad=51 fail=0 signal=6 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=793 tx=793 done=790 bad=22 fail=0 signal=3 gap_ms=15 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0 bursts=1 over100=0
+KEY A radio=on hold=0
+W (222083) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=931 tx=931 done=928 bad=23 failed=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0
+W (222093) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A SAVED | B AUDIO | CLOSE B | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B HFP | CONNECT A | L= R=
+STATUS ms=223941 radio=on heap=161688 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=685 tx=685 done=683 bad=51 fail=0 signal=6 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=931 tx=931 done=928 bad=23 fail=0 signal=4 gap_ms=15 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+W (225523) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=226360 radio=on heap=163808 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=685 tx=685 done=683 bad=51 fail=0 signal=6 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=51 initial_bad=43 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=931 tx=931 done=928 bad=23 fail=0 signal=4 gap_ms=15 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=22 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=228951 radio=on heap=163808 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=252 tx=252 done=250 bad=24 fail=0 signal=13 gap_ms=10 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=208 tx=208 done=206 bad=22 fail=0 signal=8 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=21 initial_bad=21 longest_bad=1 tone_samples=0 bursts=1 over100=0
+STATUS ms=229868 radio=on heap=163808 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=374 tx=374 done=372 bad=24 fail=0 signal=14 gap_ms=10 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=330 tx=330 done=328 bad=25 fail=0 signal=9 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STATUS ms=231823 radio=on heap=163808 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=635 tx=635 done=633 bad=26 fail=0 signal=14 gap_ms=10 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=591 tx=591 done=589 bad=29 fail=0 signal=9 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=8 over100=0
+W (232583) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=640 tx=640 done=638 bad=29 failed=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0
+W (232603) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B HFP | B ENDED | L=TALK R=OFF
+W (233003) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (233073) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A AUDIO | B SAVED | B LOST | L=LINK R=OFF
+W (233143) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+STATUS ms=233326 radio=on heap=166760 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=835 tx=835 done=832 bad=27 fail=0 signal=14 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=640 tx=640 done=638 bad=29 fail=0 signal=9 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STATUS ms=233961 radio=on heap=166760 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=920 tx=920 done=917 bad=27 fail=0 signal=14 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=640 tx=640 done=638 bad=29 fail=0 signal=9 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=8 over100=0
+KEY A radio=on hold=0
+W (234753) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=974 tx=974 done=971 bad=27 failed=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0
+W (234783) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B SAVED | CLOSE A | L= R=
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+W (238203) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=238971 radio=on heap=163784 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=974 tx=974 done=971 bad=27 fail=0 signal=14 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=640 tx=640 done=638 bad=29 fail=0 signal=9 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STATUS ms=239017 radio=on heap=163784 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=974 tx=974 done=971 bad=27 fail=0 signal=14 gap_ms=19 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=640 tx=640 done=638 bad=29 fail=0 signal=9 gap_ms=8 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=8 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=242520 radio=on heap=163784 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=377 tx=377 done=375 bad=52 fail=0 signal=3 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=52 initial_bad=46 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=331 tx=331 done=329 bad=23 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=243981 radio=on heap=163784 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=572 tx=572 done=570 bad=54 fail=0 signal=3 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=54 initial_bad=46 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=526 tx=526 done=524 bad=26 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+STATUS ms=244424 radio=on heap=163784 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=631 tx=631 done=629 bad=55 fail=0 signal=3 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=55 initial_bad=46 longest_bad=1 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=585 tx=585 done=583 bad=26 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=5 over100=0
+W (245173) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=680 tx=680 done=678 bad=55 failed=0 purged=0 no_data=55 initial_bad=46 longest_bad=1 tone_samples=0
+W (245193) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A HFP | B AUDIO | READY | L=TALK R=OFF
+PANEL RADIO ON | A HFP | B AUDIO | A ENDED | L=TALK R=OFF
+W (245623) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC A down
+W (245653) BT_HCI: hci cmd send: disconnect: hdl 0x80, rsn:0x13
+W (245723) BT_HCI: hcif disc complete: hdl 0x80, rsn 0x16 dev_find 1
+ACL down handle=0080 reason=278
+PANEL RADIO ON | A SAVED | B AUDIO | A LOST | L=LINK R=OFF
+STATUS ms=245927 radio=on heap=166792 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=680 tx=680 done=678 bad=55 fail=0 signal=3 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=55 initial_bad=46 longest_bad=1 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=785 tx=785 done=782 bad=27 fail=0 signal=3 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=6 over100=0
+KEY A radio=on hold=0
+W (247353) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+AUDIO B down index=1 rx=923 tx=923 done=920 bad=27 failed=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0
+W (247363) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A SAVED | B AUDIO | CLOSE B | L= R=
+CONNECT A [A]
+PANEL RADIO ON | A SAVED | B HFP | CONNECT A | L= R=
+STATUS ms=248991 radio=on heap=161704 low=156556 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=680 tx=680 done=678 bad=55 fail=0 signal=3 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=55 initial_bad=46 longest_bad=1 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=923 tx=923 done=920 bad=27 fail=0 signal=3 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=6 over100=0
+W (251133) BT_HCI: hcif conn complete: hdl 0x80, st 0x0
+ACL [A] handle=0080 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=251901 radio=on heap=163780 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=680 tx=680 done=678 bad=55 fail=0 signal=3 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=55 initial_bad=46 longest_bad=1 tone_samples=0 bursts=9 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=923 tx=923 done=920 bad=27 fail=0 signal=3 gap_ms=16 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=21 longest_bad=1 tone_samples=0 bursts=6 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=254001 radio=on heap=163780 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=187 tx=187 done=185 bad=25 fail=0 signal=7 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=25 initial_bad=22 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=143 tx=143 done=141 bad=23 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=255333 radio=on heap=163780 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=365 tx=365 done=363 bad=26 fail=0 signal=7 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=26 initial_bad=22 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=320 tx=320 done=318 bad=24 fail=0 signal=3 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STATUS ms=257215 radio=on heap=163780 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=616 tx=616 done=614 bad=29 fail=0 signal=7 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=29 initial_bad=22 longest_bad=1 tone_samples=0 bursts=7 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=571 tx=571 done=569 bad=28 fail=0 signal=3 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=28 initial_bad=21 longest_bad=1 tone_samples=0 bursts=7 over100=0
+W (257973) BT_HCI: hci cmd send: disconnect: hdl 0x281, rsn:0x13
+STOP B rc=1
+W (257973) BT_BTM: BTM_WriteScoData, invalid sco index: 1 at state [5]
+W (257973) BT_BTM: stat 7
+AUDIO B down index=1 rx=621 tx=620 done=619 bad=28 failed=1 purged=0 no_data=28 initial_bad=21 longest_bad=1 tone_samples=0
+W (257993) BT_HCI: hcif disc complete: hdl 0x281, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B HFP | READY | L=TALK R=OFF
+PANEL RADIO ON | A AUDIO | B HFP | B ENDED | L=TALK R=OFF
+W (258373) BT_RFCOMM: port_rfc_closed RFCOMM connection in server:0 state 3 closed: Closed (res: 19)
+SLC B down
+W (258443) BT_HCI: hci cmd send: disconnect: hdl 0x81, rsn:0x13
+PANEL RADIO ON | A AUDIO | B SAVED | B LOST | L=LINK R=OFF
+W (258513) BT_HCI: hcif disc complete: hdl 0x81, rsn 0x16 dev_find 1
+ACL down handle=0081 reason=278
+STATUS ms=258683 radio=on heap=166788 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=811 tx=811 done=807 bad=30 fail=0 signal=7 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=22 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=621 tx=620 done=619 bad=28 fail=1 signal=3 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=28 initial_bad=21 longest_bad=1 tone_samples=0 bursts=7 over100=0
+STATUS ms=259011 radio=on heap=166788 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=855 tx=855 done=851 bad=30 fail=0 signal=7 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=22 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=621 tx=620 done=619 bad=28 fail=1 signal=3 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=28 initial_bad=21 longest_bad=1 tone_samples=0 bursts=7 over100=0
+KEY A radio=on hold=0
+W (260043) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+AUDIO A down index=0 rx=941 tx=941 done=937 bad=30 failed=0 purged=0 no_data=30 initial_bad=22 longest_bad=1 tone_samples=0
+W (260053) BT_HCI: hcif disc complete: hdl 0x180, rsn 0x16 dev_find 1
+PANEL RADIO ON | A AUDIO | B SAVED | CLOSE A | L= R=
+CONNECT B [B]
+PANEL RADIO ON | A HFP | B SAVED | CONNECT B | L= R=
+W (263573) BT_HCI: hcif conn complete: hdl 0x81, st 0x0
+ACL [B] handle=0081 rc=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=3bf
+PANEL RADIO ON | A HFP | B HFP | READY | L=TALK R=OFF
+STATUS ms=264021 radio=on heap=163864 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=941 tx=941 done=937 bad=30 fail=0 signal=7 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=22 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=621 tx=620 done=619 bad=28 fail=1 signal=3 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=28 initial_bad=21 longest_bad=1 tone_samples=0 bursts=7 over100=0
+STATUS ms=264296 radio=on heap=163864 low=156556 largest=110592
+STAT A slc=1 audio=0 role=0 h=ffff rx=941 tx=941 done=937 bad=30 fail=0 signal=7 gap_ms=17 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=30 initial_bad=22 longest_bad=1 tone_samples=0 bursts=8 over100=0
+STAT B slc=1 audio=0 role=0 h=ffff rx=621 tx=620 done=619 bad=28 fail=1 signal=3 gap_ms=11 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0 no_data=28 initial_bad=21 longest_bad=1 tone_samples=0 bursts=7 over100=0
+KEY A radio=on hold=0
+ESCO A s4=1 latency=12 effort=2
+START A index=0 rc=1
+HCI sync status=0x00 handle=0180
+LINK A index=0 handle=0180 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO A up central eSCO CVSD pcm=120
+BAD A flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A HFP | B HFP | OPEN A | L= R=
+ESCO B s4=1 latency=12 effort=2
+START B index=1 rc=1
+PANEL RADIO ON | A AUDIO | B HFP | OPEN B | L= R=
+HCI sync status=0x00 handle=0281
+LINK B index=1 handle=0281 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0 window=2
+AUDIO B up central eSCO CVSD pcm=120
+BAD B flag=2 hci_len=123 expected=123
+PANEL RADIO ON | A AUDIO | B AUDIO | TALKING | L=END R=OFF
+STATUS ms=267678 radio=on heap=163864 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=368 tx=368 done=366 bad=46 fail=0 signal=4 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=46 initial_bad=42 longest_bad=1 tone_samples=0 bursts=4 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=323 tx=323 done=321 bad=23 fail=0 signal=3 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=23 initial_bad=21 longest_bad=1 tone_samples=0 bursts=2 over100=0
+STATUS ms=269031 radio=on heap=163864 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=548 tx=548 done=546 bad=48 fail=0 signal=4 gap_ms=11 q=360 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=48 initial_bad=42 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=504 tx=504 done=502 bad=24 fail=0 signal=3 gap_ms=8 q=120 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+STATUS ms=269553 radio=on heap=163864 low=156556 largest=110592
+STAT A slc=1 audio=1 role=0 h=0180 rx=618 tx=618 done=616 bad=48 fail=0 signal=4 gap_ms=11 q=480 peak=480 drop=0 missing=0 waiting=0 purged=0 no_data=48 initial_bad=42 longest_bad=1 tone_samples=0 bursts=6 over100=0
+STAT B slc=1 audio=1 role=0 h=0281 rx=573 tx=573 done=571 bad=24 fail=0 signal=3 gap_ms=8 q=0 peak=120 drop=0 missing=480 waiting=0 purged=0 no_data=24 initial_bad=21 longest_bad=1 tone_samples=0 bursts=3 over100=0
+W (270293) BT_HCI: hci cmd send: disconnect: hdl 0x180, rsn:0x13
+STOP A rc=1
+W (270293) BT_BTM: BTM_WriteScoData, invalid sco index: 0 at state [5]
+W (270303) BT_BTM: stat 7

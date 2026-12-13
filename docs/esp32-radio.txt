@@ -1,0 +1,353 @@
+--- 01 / first radio start ---
+app SHA-256 07d6b814286d103afdaaac669fd76d87bae4fbf1409e62ff3cb7fc4a2e674868
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+I (700) BTDM_INIT: BT controller compile version [919c7f4]
+I (710) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+W (710) phy_init: failed to load RF calibration data (0xffffffff), falling back to full calibration
+I (780) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(2)
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=807 radio=on heap=174156 low=172300 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+STATUS ms=5821 radio=on heap=170292 low=169452 largest=110592
+STATUS ms=10831 radio=on heap=170292 low=169452 largest=110592
+SCAN done
+STATUS ms=15841 radio=on heap=174648 low=169452 largest=110592
+STATUS ms=70951 radio=on heap=174648 low=169452 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+W (74490) phy_comm: Clear the flag of Bluetooth before it's set
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+
+--- 02 / second radio start ---
+app SHA-256 07d6b814286d103afdaaac669fd76d87bae4fbf1409e62ff3cb7fc4a2e674868
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+I (700) BTDM_INIT: BT controller compile version [919c7f4]
+I (710) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (780) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=798 radio=on heap=174024 low=172168 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+STATUS ms=5811 radio=on heap=170160 low=169320 largest=110592
+STATUS ms=10821 radio=on heap=170160 low=169320 largest=110592
+SCAN done
+STATUS ms=15831 radio=on heap=174516 low=169320 largest=110592
+STATUS ms=85971 radio=on heap=174516 low=169320 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+W (90260) phy_comm: Clear the flaets Jun  8 2016 00:22:57
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+
+--- 03 / controller capabilities ---
+app SHA-256 0eaa626ad5ef60462e9d48c6771942f6f6962d638063a0904a35b327ec79f69f
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+I (700) BTDM_INIT: BT controller compile version [919c7f4]
+I (710) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (790) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+HCI caps cvsd=1 ev3=1 edr_esco_2m=1 sco_bytes=255 sco_buffers=4 acl_bytes=1021 acl_buffers=9
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=819 radio=on heap=174096 low=172728 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+STATUS ms=5831 radio=on heap=170144 low=169304 largest=110592
+STATUS ms=10841 radio=on heap=170144 low=169304 largest=110592
+SCAN done
+STATUS ms=15851 radio=on heap=174500 low=169304 largest=110592
+STATUS ms=206231 radio=on heap=174500 low=169304 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+W (211300) phy_comm: Clear the flag of Blets Jun  8 2016 00:22:57
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+
+--- 04 / repeated inquiry ---
+app SHA-256 7a0fa557b579df45d319d8ad341d45db5a52e23fc2ac38d44d2c2de1567cfa11
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+I (700) BTDM_INIT: BT controller compile version [919c7f4]
+I (700) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (780) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+HCI caps cvsd=1 ev3=1 edr_esco_2m=1 sco_bytes=255 sco_buffers=4 acl_bytes=1021 acl_buffers=9
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=891 radio=on heap=174028 low=172812 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+STATUS ms=5901 radio=on heap=170132 low=169292 largest=110592
+STATUS ms=10911 radio=on heap=170132 low=169292 largest=110592
+SCAN done
+STATUS ms=15921 radio=on heap=174488 low=169292 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+SCAN done
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+SCAN done
+STATUS ms=45981 radio=on heap=174488 low=169292 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+W (50290) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+RADIO stopped
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+
+--- 05 / idle shutdown ---
+app SHA-256 7a0fa557b579df45d319d8ad341d45db5a52e23fc2ac38d44d2c2de1567cfa11
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+I (700) BTDM_INIT: BT controller compile version [919c7f4]
+I (700) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (780) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+HCI caps cvsd=1 ev3=1 edr_esco_2m=1 sco_bytes=255 sco_buffers=4 acl_bytes=1021 acl_buffers=9
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=821 radio=on heap=174168 low=173040 largest=110592
+STATUS ms=5831 radio=on heap=174628 low=173040 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+W (9240) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+RADIO stopped
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+
+--- 06 / reset during inquiry ---
+app SHA-256 7a0fa557b579df45d319d8ad341d45db5a52e23fc2ac38d44d2c2de1567cfa11
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+I (700) BTDM_INIT: BT controller compile version [919c7f4]
+I (700) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+HCI caps cvsd=1 ev3=1 edr_esco_2m=1 sco_bytes=255 sco_buffers=4 acl_bytes=1021 acl_buffers=9
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=811 radio=on heap=174176 low=173048 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+W (4230) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+W (4230) BT_APPL: BTA got unregistered event id 2
+W (4240) BT_APPL: BTA got unregistered event id 1
+RADIO stopped
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211784 low=211784 largest=110592
+
+--- 07 / cancel inquiry then reset ---
+app SHA-256 7bc9cafd1405afe02cec3425e8254bc6c22051491a8a269065fce2c507f94d7c
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211776 low=211776 largest=110592
+I (700) BTDM_INIT: BT controller compile version [919c7f4]
+I (710) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+HCI caps cvsd=1 ev3=1 edr_esco_2m=1 sco_bytes=255 sco_buffers=4 acl_bytes=1021 acl_buffers=9
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=809 radio=on heap=174224 low=172848 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+SCAN done
+W (4280) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+RADIO stopped
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211776 low=211776 largest=110592
+
+--- 08 / repeated inquiry ---
+app SHA-256 7bc9cafd1405afe02cec3425e8254bc6c22051491a8a269065fce2c507f94d7c
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211776 low=211776 largest=110592
+I (700) BTDM_INIT: BT controller compile version [919c7f4]
+I (710) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+HCI caps cvsd=1 ev3=1 edr_esco_2m=1 sco_bytes=255 sco_buffers=4 acl_bytes=1021 acl_buffers=9
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=789 radio=on heap=174224 low=172848 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+STATUS ms=5801 radio=on heap=170272 low=169432 largest=110592
+STATUS ms=10811 radio=on heap=170272 low=169432 largest=110592
+SCAN done
+STATUS ms=15821 radio=on heap=174628 low=169432 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+STATUS ms=20831 radio=on heap=170272 low=169432 largest=110592
+STATUS ms=25841 radio=on heap=170272 low=169432 largest=110592
+SCAN done
+STATUS ms=30851 radio=on heap=174628 low=169432 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+STATUS ms=35861 radio=on heap=170272 low=169432 largest=110592
+STATUS ms=40871 radio=on heap=170272 low=169432 largest=110592
+SCAN done
+STATUS ms=45881 radio=on heap=174628 low=169432 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+W (50250) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+RADIO stopped
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211776 low=211776 largest=110592
+
+--- 09 / idle shutdown ---
+app SHA-256 7bc9cafd1405afe02cec3425e8254bc6c22051491a8a269065fce2c507f94d7c
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211776 low=211776 largest=110592
+I (700) BTDM_INIT: BT controller compile version [919c7f4]
+I (710) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+HCI caps cvsd=1 ev3=1 edr_esco_2m=1 sco_bytes=255 sco_buffers=4 acl_bytes=1021 acl_buffers=9
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=800 radio=on heap=174212 low=172848 largest=110592
+STATUS ms=5811 radio=on heap=174616 low=172848 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+W (7220) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+RADIO stopped
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211776 low=211776 largest=110592
+
+--- 10 / headset A inquiry ---
+app SHA-256 7bc9cafd1405afe02cec3425e8254bc6c22051491a8a269065fce2c507f94d7c
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211776 low=211776 largest=110592
+I (700) BTDM_INIT: BT controller compile version [919c7f4]
+I (710) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+HCI caps cvsd=1 ev3=1 edr_esco_2m=1 sco_bytes=255 sco_buffers=4 acl_bytes=1021 acl_buffers=9
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+STATUS ms=802 radio=on heap=174160 low=172864 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+STATUS ms=5811 radio=on heap=170272 low=169432 largest=110592
+STATUS ms=10821 radio=on heap=170272 low=169432 largest=110592
+SCAN done
+STATUS ms=15831 radio=on heap=174628 low=169432 largest=110592
+SCAN rc=0
+SCAN active
+STATUS ms=20841 radio=on heap=170272 low=169432 largest=110592
+FOUND [peer-1]
+STATUS ms=25851 radio=on heap=170272 low=169432 largest=110592
+SCAN done
+STATUS ms=30861 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=35871 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=40881 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=45891 radio=on heap=174628 low=169432 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+STATUS ms=50901 radio=on heap=170272 low=169432 largest=110592
+STATUS ms=55911 radio=on heap=170272 low=169432 largest=110592
+SCAN done
+STATUS ms=60921 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=65931 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=70941 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=75951 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=80961 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=85971 radio=on heap=174628 low=169432 largest=110592
+SCAN rc=0
+SCAN active
+STATUS ms=90981 radio=on heap=170272 low=169432 largest=110592
+FOUND [peer-1]
+STATUS ms=95991 radio=on heap=170272 low=169432 largest=110592
+SCAN done
+STATUS ms=101001 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=106011 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=111021 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=116031 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=121041 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=126051 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=131061 radio=on heap=174628 low=169432 largest=110592
+SCAN rc=0
+SCAN active
+FOUND [peer-1]
+STATUS ms=136071 radio=on heap=170272 low=169432 largest=110592
+STATUS ms=141081 radio=on heap=170272 low=169432 largest=110592
+SCAN done
+STATUS ms=146091 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=151101 radio=on heap=174628 low=169432 largest=110592
+STATUS ms=156111 radio=on heap=174628 low=169432 largest=110592
+STAT A slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+STAT B slc=0 audio=0 role=255 h=ffff rx=0 tx=0 done=0 bad=0 fail=0 signal=0 gap_ms=0 q=0 peak=0 drop=0 missing=0 waiting=0 purged=0
+W (157090) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+RADIO stopped
+P0 idf=v5.5.6 rev=101 cores=2 flash=4194304 slot=app1 acl=2 sync=2
+TEST relay=PASS radio=off
+LCD ST7789 RDDCOLMOD=0x05
+KEYS gpio0=1 gpio35=1
+STATUS ms=283 radio=off heap=211776 low=211776 largest=110592

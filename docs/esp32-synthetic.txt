@@ -1,0 +1,146 @@
+SYNTH begin radio=off mock=ACL,RFCOMM,controller real=Bluedroid-AT,BTM,relay
+AG A handle=1 rc=0
+AG B handle=2 rc=0
+RFCOMM A rc=0
+SLC A up ag=1 role=0 features=0
+RFCOMM B rc=0
+SLC B up ag=2 role=0 features=80
+SYNTH confirm PASS selected=pending_only unknown=rejected
+SYNTH AT PASS BRSF CIND CMER SLC=A+B
+START B index=0 rc=1
+HCI sync status=0x00 handle=0143
+LINK B index=0 handle=0143 role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+START A index=1 rc=1
+HCI sync status=0x0a handle=0000
+AUDIO A down index=1 rx=0 tx=0 done=0 bad=0 failed=0 purged=0
+SYNTH rejection=0x0a first_link=retained
+START A index=1 rc=1
+HCI sync status=0x00 handle=0128
+LINK A index=1 handle=0128 role=0 type=0 air=2 interval=12 rx=60 tx=60 rc=0
+REJECT need central, eSCO, CVSD, symmetric frames and distinct handles
+AUDIO A down index=1 rx=0 tx=0 done=0 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=0128
+LINK A index=1 handle=0128 role=0 type=2 air=3 interval=12 rx=60 tx=60 rc=0
+REJECT need central, eSCO, CVSD, symmetric frames and distinct handles
+AUDIO A down index=1 rx=0 tx=0 done=0 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=0128
+LINK A index=1 handle=0128 role=0 type=2 air=2 interval=12 rx=30 tx=60 rc=0
+REJECT need central, eSCO, CVSD, symmetric frames and distinct handles
+AUDIO A down index=1 rx=0 tx=0 done=0 bad=0 failed=0 purged=0
+SYNTH reject PASS legacy_SCO transparent asymmetric first_link=retained
+START A index=1 rc=1
+HCI sync status=0x00 handle=0127
+LINK A index=1 handle=0127 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+SYNTH duplex tx=30002 heap_start=273608 heap_end=273608
+BAD A flag=1 hci_len=123 expected=123
+AUDIO A down index=1 rx=10001 tx=10001 done=10001 bad=1 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=0150
+LINK A index=1 handle=0150 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+AUDIO B down index=0 rx=20004 tx=20004 done=20004 bad=0 failed=0 purged=0
+START B index=0 rc=1
+HCI sync status=0x00 handle=0151
+LINK B index=0 handle=0151 role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+AUDIO A down index=1 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=0152
+LINK A index=1 handle=0152 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+AUDIO B down index=0 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START B index=0 rc=1
+HCI sync status=0x00 handle=0153
+LINK B index=0 handle=0153 role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+AUDIO A down index=1 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=0154
+LINK A index=1 handle=0154 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+AUDIO B down index=0 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START B index=0 rc=1
+HCI sync status=0x00 handle=0155
+LINK B index=0 handle=0155 role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+AUDIO A down index=1 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=0156
+LINK A index=1 handle=0156 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+AUDIO B down index=0 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START B index=0 rc=1
+HCI sync status=0x00 handle=0157
+LINK B index=0 handle=0157 role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+AUDIO A down index=1 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=0158
+LINK A index=1 handle=0158 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+AUDIO B down index=0 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START B index=0 rc=1
+HCI sync status=0x00 handle=0159
+LINK B index=0 handle=0159 role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+AUDIO A down index=1 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=015a
+LINK A index=1 handle=015a role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+AUDIO B down index=0 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START B index=0 rc=1
+HCI sync status=0x00 handle=015b
+LINK B index=0 handle=015b role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+AUDIO A down index=1 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=015c
+LINK A index=1 handle=015c role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+AUDIO B down index=0 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START B index=0 rc=1
+HCI sync status=0x00 handle=015d
+LINK B index=0 handle=015d role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+AUDIO A down index=1 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=015e
+LINK A index=1 handle=015e role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+AUDIO B down index=0 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START B index=0 rc=1
+HCI sync status=0x00 handle=015f
+LINK B index=0 handle=015f role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+AUDIO A down index=1 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=0160
+LINK A index=1 handle=0160 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+AUDIO B down index=0 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START B index=0 rc=1
+HCI sync status=0x00 handle=0161
+LINK B index=0 handle=0161 role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+AUDIO A down index=1 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START A index=1 rc=1
+HCI sync status=0x00 handle=0162
+LINK A index=1 handle=0162 role=0 type=2 air=2 interval=12 rx=60 tx=60 rc=0
+AUDIO A up central eSCO CVSD pcm=120
+AUDIO B down index=0 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+START B index=0 rc=1
+HCI sync status=0x00 handle=0163
+LINK B index=0 handle=0163 role=0 type=2 air=2 interval=6 rx=30 tx=30 rc=0
+AUDIO B up central eSCO CVSD pcm=60
+SYNTH routing PASS packets=30044 reconnect_A=10 reconnect_B=10
+AUDIO B down index=0 rx=2 tx=2 done=2 bad=0 failed=0 purged=0
+SYNTH backpressure PASS peak=4 purged=23 expired_tone=discarded
+AUDIO A down index=1 rx=34 tx=34 done=11 bad=0 failed=0 purged=23
+SYNTH call state PASS CIND=all_four COPS=Intercom BLDN=ERROR CLCC=ERROR
+SYNTH PASS packets=30054 reconnect_A=10 reconnect_B=10 radio=off
+I (4909) main_task: Returned from app_main()
