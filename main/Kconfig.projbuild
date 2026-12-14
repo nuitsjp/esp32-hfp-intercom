@@ -1,0 +1,8 @@
+config INTERCOM_LAB
+    bool "Enable registration and removal ONLY on an authorized test unit"
+    default n
+
+config INTERCOM_PROBE
+    bool "Allow wired P1/P2 tests with synthetic silence"
+    depends on !INTERCOM_LAB
+    default n

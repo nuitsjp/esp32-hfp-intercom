@@ -1,0 +1,46 @@
+Two-person full-duplex intercom
+Copyright 2026 @nuits_jp
+
+The original application, build and test scripts, and documentation are
+provided under the Apache License, Version 2.0. See LICENSE.
+
+ESP-IDF v5.5.6 (880a203ae603d08a94d06aa01e0d6761958e5e9e)
+https://github.com/espressif/esp-idf/tree/v5.5.6
+
+Users obtain ESP-IDF separately. tools/prepare.py modifies the user's
+local checkout and marks the changed files. The following credits identify
+the originals for the edits and the data extracted locally. They do not
+indicate that these files, generated data or linked libraries are shipped
+with the project. The listed originals carry Apache-2.0 notices.
+
+Relative to components/bt/host/bluedroid/ unless noted otherwise:
+
+Copyright (C) 2003-2012 Broadcom Corporation
+    bta/hf_ag/bta_ag_act.c
+    bta/hf_ag/bta_ag_main.c
+    bta/hf_ag/include/bta_ag_int.h
+
+Copyright (C) 2004-2012 Broadcom Corporation
+    bta/hf_ag/bta_ag_cmd.c
+    bta/hf_ag/bta_ag_sco.c
+
+Copyright (C) 2000-2012 Broadcom Corporation
+    stack/btm/btm_sco.c
+
+Copyright (C) 1999-2012 Broadcom Corporation
+    stack/btm/btm_sec.c
+
+Copyright (c) 2014 The Android Open Source Project
+Copyright (C) 1999-2012 Broadcom Corporation
+    common/include/common/bt_target.h
+
+Copyright 2015-2026 Espressif Systems (Shanghai) CO LTD
+    btc/core/btc_dm.c
+    btc/profile/std/hf_ag/btc_hf_ag.c
+
+Copyright 2015-2025 Espressif Systems (Shanghai) CO LTD
+    btc/profile/std/include/btc_hf_ag.h
+
+Copyright 2015-2021 Espressif Systems (Shanghai) CO LTD
+    components/bt/common/osi/config.c (relative to the ESP-IDF root)
+    external/sbc/plc/sbc_plc.c (local data extraction only)
