@@ -4,15 +4,17 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
+#include <unistd.h>
 
-typedef uint8_t esp_bd_addr_t[6];
+#include "esp_hf_defs.h"
 typedef int esp_err_t;
-enum { ESP_RST_POWERON=1, ESP_RST_SW=3, ESP_OK=0, ESP_FAIL=-1, ESP_BT_STATUS_SUCCESS=0, ESP_HF_INIT_SUCCESS=0,
-       ESP_HF_CONNECTION_STATE_SLC_CONNECTED=3, ESP_HF_AUDIO_STATE_DISCONNECTED=0,
-       ESP_HF_AUDIO_STATE_CONNECTED_MSBC=3 };
+#define CONFIG_BT_SMP_MAX_BONDS 15
+enum { ESP_RST_POWERON=1, ESP_RST_SW=3, ESP_OK=0, ESP_FAIL=-1,
+       ESP_BT_INQ_MODE_GENERAL_INQUIRY=1 };
 static uint32_t ms;
-static int total, removed, window, last_connect, last_audio, hangups, drops;
-static esp_bd_addr_t saved[2];
+static int total, removed, window, last_connect, last_audio, hangups, drops, cancels;
+static int vgs[256], sends, writes, fail_write, fail_vgs;
+static esp_bd_addr_t saved[CONFIG_BT_SMP_MAX_BONDS];
 static jmp_buf restart;
 static int esp_bt_gap_get_bond_device_num(void) { return total; }
 static int esp_bt_gap_get_bond_device_list(int *n, esp_bd_addr_t *list)
@@ -21,16 +23,21 @@ static int esp_bt_gap_get_bond_device_list(int *n, esp_bd_addr_t *list)
     memcpy(list, saved, total * sizeof(esp_bd_addr_t));
     return 0;
 }
-static int esp_bt_gap_read_remote_name(uint8_t *a) { assert(a[0]); return 0; }
 static int esp_hf_ag_slc_connect(uint8_t *a) { last_connect = a[0]; return 0; }
 static int esp_hf_ag_slc_disconnect(uint8_t *a) { assert(a[0]); drops++; return 0; }
 static int esp_hf_ag_audio_connect(uint8_t *a) { last_audio = a[0]; return 0; }
 static int esp_hf_ag_audio_disconnect(uint8_t *a) { assert(a[0]); hangups++; return 0; }
-#ifdef CONFIG_INTERCOM_LAB
-enum { ESP_BT_INQ_MODE_GENERAL_INQUIRY=1 };
+static int esp_hf_ag_volume_control(uint8_t *a, int type, int v)
+{
+    assert(type == ESP_HF_VOLUME_CONTROL_TARGET_SPK && v >= 0 && v <= 15 && a[0]);
+    if (fail_vgs) return ESP_FAIL;
+    vgs[a[0]] = v;
+    ++sends;
+    return ESP_OK;
+}
 static int esp_bt_gap_start_discovery(int m, int d, int n) { assert(m && d && !n); return 0; }
-static int esp_bt_gap_remove_bond_device(uint8_t *a) { removed = a[0]; return 0; }
-#endif
+static int esp_bt_gap_cancel_discovery(void) { ++cancels; return 0; }
+static int esp_bt_gap_remove_bond_device(uint8_t *a) { assert(!removed); removed = a[0]; return 0; }
 static void esp_restart(void) { longjmp(restart, 1); }
 #define pdMS_TO_TICKS(ms) (ms)
 #define vTaskDelay(t) (ms+=(t))
@@ -38,19 +45,49 @@ static void esp_restart(void) { longjmp(restart, 1); }
 #define esp_reset_reason() 3
 #define esp_get_free_heap_size() 1
 #define esp_get_minimum_free_heap_size() 1
-#define esp_timer_get_time() (ms*1000)
-#define printf(...) ((void)0)
+#define esp_timer_get_time() ((int64_t)ms*1000)
+static char log_line[96];
+#define printf(...) snprintf(log_line, sizeof log_line, __VA_ARGS__)
+#ifdef CONFIG_INTERCOM_PROBE
+static const char *wire;
+static int probe_read(int fd, char *p, size_t size)
+{
+    assert(fd == STDIN_FILENO && size == 1);
+    if (!wire || !*wire) return 0;
+    *p = *wire++;
+    return 1;
+}
+#define read probe_read
+#endif
 #include "../main/main.c"
 #undef printf
 
-static const char *header, *label, *a_text, *b_text;
+static Settings stored;
+esp_err_t settings_load(Settings *s) { *s = stored; return ESP_OK; }
+esp_err_t settings_save(const Settings *s)
+{
+    if (fail_write) return ESP_FAIL;
+    stored = *s;
+    ++writes;
+    return ESP_OK;
+}
+esp_err_t radio_start(void) { return ESP_OK; }
+void pair_window(const uint8_t *a) { window = a ? a[0] : 0; }
+bool radio_next(Event *e) { (void)e; return false; }
+typedef int portMUX_TYPE;
+#define portMUX_INITIALIZER_UNLOCKED 0
+#define portENTER_CRITICAL(x) assert(++*(x)==1)
+#define portEXIT_CRITICAL(x) assert(--*(x)==0)
+#include "../main/audio.c"
+#include "silence.h"
+#include "vectors.h"
+
 static Snapshot view;
-static bool green;
 void panel_init(void) {}
 static uint16_t screen[240][135];
-static int pressed;
+static int pressed, light;
 static int gpio_get_level(int pin) { return pressed != pin; }
-static int gpio_set_level(int pin, int value) { assert(pin == 4 && value == 1); return 0; }
+static int gpio_set_level(int pin, int value) { assert(pin == 4); light = value; return 0; }
 typedef int esp_lcd_panel_handle_t;
 typedef int esp_lcd_panel_io_handle_t;
 #define DMA_ATTR
@@ -66,9 +103,47 @@ static int esp_lcd_panel_io_tx_param(int device, int cmd, void *data, int size)
     assert(!device && cmd == -1 && !data && !size);
     return 0;
 }
-#define display lcd_display
 #include "panel.inc"
-#undef display
+
+static void row(int n, const char *text)
+{
+    static const char chars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -+/:.?=[]";
+    int len = (int)strlen(text);
+    assert(len <= COLS);
+    int left = (W - len*12)/2;
+    uint16_t bg = screen[n*ROW][0];
+    for (int y = 0; y < ROW; ++y) {
+        for (int x = 0; x < W; ++x) {
+            bool ink = false;
+            int col = x-left;
+            if (col >= 0 && col/12 < len && col%12 < 10 && y >= 5 && y < 19) {
+                const char *glyph = strchr(chars, text[col/12]);
+                assert(glyph);
+                ink = alphabet[glyph-chars][(y-5)/2] & (16 >> ((col%12)/2));
+            }
+            if ((screen[n*ROW+y][x] != bg) != ink) {
+                fprintf(stderr, "Bad LCD row %d expected '%s', x=%d y=%d page=%d\n", n, text,x,y,page);
+                assert(0);
+            }
+        }
+    }
+}
+
+static void paint(const char *title, const char *label)
+{
+    render(&view, ms);
+    assert(light == !asleep);
+    row(0, "INTERCOM"); row(1, title); row(7, label);
+    row(9, page == OFF ? "" : "HOLD35 OFF");
+    for (int y = 0; y < 240; y++)
+        assert(screen[y][0] && screen[y][0] == screen[y][134]);
+#ifdef CAPTURE_LCD
+    char name[100];
+    snprintf(name, sizeof name, "generated/%s-%s.rgb565", title, label);
+    FILE *f = fopen(name, "wb");
+    assert(f && fwrite(screen, sizeof screen, 1, f)==1 && fclose(f)==0);
+#endif
+}
 
 static void button_edges(void)
 {
@@ -96,447 +171,625 @@ static void button_edges(void)
     puts("PASS keys: startup hold, bounce, NEXT, OK, long hold without release action");
 }
 
-void display(const char *title, const char *a, const char *b, const char *action_text,
-             const char *keys, bool active)
-{
-    assert(title && strlen(title) <= 11 && strlen(a) <= 11 && strlen(b) <= 11);
-    assert(strlen(action_text) <= 11 && strlen(keys) <= 11);
-    lcd_display(title, a, b, action_text, keys, active);
-    for (int y = 0; y < 240; y++)
-        assert(screen[y][0] && screen[y][0] == screen[y][134]);
-#ifdef CAPTURE_LCD
-    char name[100];
-    snprintf(name, sizeof name, "generated/%s-%s.rgb565", title, action_text);
-    FILE *f = fopen(name, "wb");
-    assert(f && fwrite(screen, sizeof screen, 1, f)==1 && fclose(f)==0);
-#endif
-    header = title; label = action_text; a_text = a; b_text = b; green = active;
-}
-esp_err_t radio_start(void) { return 0; }
-void pair_window(const uint8_t *a) { window = a ? a[0] : 0; }
-bool radio_next(Event *e) { (void)e; return false; }
-#ifdef TEST_SESSION
-typedef int portMUX_TYPE;
-#define portMUX_INITIALIZER_UNLOCKED 0
-#define portENTER_CRITICAL(x) assert(++*(x)==1)
-#define portEXIT_CRITICAL(x) assert(--*(x)==0)
-#include "../main/audio.c"
-#include "silence.h"
-#include "vectors.h"
-#else
-static int stops, opened;
-uint32_t clock_ms(void) { return ms; }
-void audio_begin(Mode m, const uint8_t ids[2][6])
-{
-    assert(m == CALL && ids[0][0] == 11 && ids[1][0] == 22);
-    view = (Snapshot){0};
-}
-void audio_stop(void) { view = (Snapshot){0}; stops++; }
-void audio_snapshot(Snapshot *s) { *s = view; }
-bool audio_open(int i, uint16_t handle, uint32_t now)
-{
-    assert(handle == 100+i && now == ms);
-    opened++;
-    return true;
-}
-#endif
+
 static void event(Kind kind, int id, int value)
 {
-    Event e = {.kind=kind, .addr={(uint8_t)id}, .value=value, .handle=(uint16_t)(id==11 ? 100 : 101)};
+    Event e = {.kind=kind, .addr={(uint8_t)id}, .value=value, .handle=(uint16_t)(100+id)};
     handle(&e, ++ms);
 }
-static void paint(const char *title, const char *action_text)
+static void key(int button_id) { input(button_id, ++ms); }
+static void tick(void)
 {
-    render(&view);
-    assert(!strcmp(title, header) && !strcmp(action_text, label));
-    assert(green == (call.phase == ACTIVE && call.mode == CALL));
+    ++ms;
+    audio_snapshot(&view);
+    progress(ms, &view);
+    assert(!lock);
 }
-static void reset_board(int n)
+static void add_bond(int id)
 {
-    fresh_a = false;
-    call = (Control){0}; known = action = 0; page = OFF; count = 0; total = n;
-    want_call = retry = false;
-    notice = NULL;
-    memset(peers, 0, sizeof peers);
+    assert(total < CONFIG_BT_SMP_MAX_BONDS);
+    saved[total++][0] = id;
+}
+static void acknowledge_removal(int id)
+{
+    assert(removed == id);
+    int i = 0;
+    while (i < total && saved[i][0] != id) ++i;
+    assert(i < total);
+    memcpy(saved[i], saved[--total], 6);
+    removed = 0;
+    event(REMOVE, id, ESP_BT_STATUS_SUCCESS);
+}
+static void reboot(int reason)
+{
+    audio_stop();
+    view = (Snapshot){0};
+    call = (Control){0};
+    page = OFF; known = action = found = pick = 0; count = 0;
+    job = NONE; notice = NULL;
+    fresh_a = draining = announced = want_call = retry = asleep = confirm = false;
+    last_connect = last_audio = window = removed = 0;
+    boot_radio(reason);
+}
+static void factory(int n)
+{
+    fail_write = fail_vgs = total = 0;
+    stored = EMPTY_SETTINGS;
     memset(saved, 0, sizeof saved);
-    saved[0][0]=22; saved[1][0]=11;
-    paint("RADIO OFF", "START");
+    if (n > 1) {
+        add_bond(22); stored.addr[1][0] = 22;
+        strcpy(stored.name[1], "AIRPODS PRO");
+    }
+    if (n) {
+        add_bond(11); stored.addr[0][0] = 11;
+        strcpy(stored.name[0], "WF-1000XM5");
+    }
 }
 static void boot_with(int n)
 {
-    reset_board(n);
-    start_radio(false);  // Wired O keeps the radio in manual measurement mode.
-    assert(page == INIT && !window);
+    factory(n);
+    reboot(ESP_RST_SW);
+    paint("RADIO OFF", "START"); row(8, "35 START");
+    start_radio(false);
+    assert(page == CONNECTING && !window);
     event(PROFILE, 0, ESP_HF_INIT_SUCCESS);
+    assert(page == MENU && !want_call);
 }
-static void tick(void)
+static void offer(int id, const char *name, int rssi, bool hfp)
 {
-    ms++;
-    audio_snapshot(&view);
-    progress(ms, &view);
+    Event e = {.kind=FOUND, .addr={(uint8_t)id}, .value=rssi, .hfp=hfp};
+    assert(strlen(name) <= NAME_LEN);
+    strcpy(e.name, name);
+    handle(&e, ++ms);
 }
 
-#ifdef TEST_SESSION
-// Exercise the device's CALL path with normal payloads, no probe substitution.
-static void packet(int i, unsigned session, bool forward)
+// Use complete mSBC frames on the real audio path, including its BTU hooks.
+static void packet(int id, int side, int session, const uint8_t *expected)
 {
-    uint8_t in[FRAME] = {1, 8}, out[FRAME];
-    memcpy(in+2, vectors[16*i + session%16], BODY);
-    uint16_t h = 100+i;
+    uint8_t in[FRAME] = {1, 8}, out[FRAME], addr[6] = {(uint8_t)id};
+    memcpy(in+2, vectors[16*side + session%16], BODY);
+    uint16_t h = 100+id;
     ms += 4;
-    assert(ic_packet(peers[i], h, 0, FRAME, FRAME, in, FRAME, 0, out) == FRAME);
-    const uint8_t *want = forward ? vectors[16*(1-i) + session%16] : silence;
-    assert(!memcmp(out+2, want, BODY));
+    assert(ic_packet(addr, h, 0, FRAME, FRAME, in, FRAME, 0, out) == FRAME);
+    assert(out[0] == 1 && !out[59] && valid_body(out+2));
+    if (expected) assert(!memcmp(out+2, expected, BODY));
     ic_sent(h, 1);
     ic_completed(h, 1);
 }
 
-static void call_flow(void)
+static void start_link(int session, unsigned delay)
 {
-    boot_with(2);
-    event(NAME, 22, -1);
-    event(NAME, 11, -1);
-    for (int i=0; i<3; ++i) {
-        paint("CHECK HF", "CHECK");
-        input(OK, ++ms);
-        assert(last_connect == 22);
-        event(CONTROL, 22, 0);
-        assert(last_connect == 11);
-        event(CONTROL, 11, 0);
-        assert(!known && count == 2 && !window && !removed);
-    }
-    input(OK, ++ms);
-    event(CONTROL, 22, 3); event(NAME, 22, 1);
-    event(CONTROL, 11, 3); event(NAME, 11, 0);
-    paint("CAN START", "CALL");
-    input(OK, ++ms); tick();
-    event(AUDIO_EVENT, 11, 3); tick();
-    assert(call.link[1] == SLC);
-    packet(0, 15, false); tick();
-    assert(call.link[1] == OPENING);
-    event(SYNC_FULL, 22, 0); tick();
-    event(AUDIO_EVENT, 22, 0); event(AUDIO_EVENT, 11, 0); tick();
-    assert(drops == 1 && hangups == 1 && !view.live);
-    event(CONTROL, 11, 0); tick();
-    paint("RETRY SOON", "CANCEL");
-    assert(!strcmp(b_text, "SYNC FULL"));
-    for (int n=0; n<=20; n++) {
-        int missing = n ? (n-1)%2 : 0;
-        assert(call.link[missing] == DOWN && call.link[1-missing] == SLC);
-        assert(want_call && retry);
-        ms = since + RETRY_MS - 2; tick();
-        assert(call.phase == IDLE);
-        tick();
-        assert(last_connect == peers[missing][0]);
-        event(CONTROL, last_connect, 3); tick();
-        assert(call.link[0] == OPENING);
-        event(AUDIO_EVENT, 11, 3); tick();
-        assert(call.link[1] == SLC);
-        // A control has just returned. Exercise the observed 1430 ms delay,
-        // the inclusive threshold, and a just-under-threshold first input.
-        if (n == 1) ms += 1430 - 5;
-        if (n == 3) ms += SLOW_A_MS - 5;
-        if (n == 5) ms += SLOW_A_MS - 6;
-        packet(0, n, false); tick();
-        if (n == 1 || n == 3) {
-            assert(!view.live && !view.queued[0] && !view.queued[1]);
-            assert(!fresh_a && want_call && call.phase == ENDING);
-            assert(call.link[0] == CLOSING && call.link[1] == SLC);
-            assert(!strcmp(call.reason, "REOPEN") && last_audio == 11);
-            event(AUDIO_EVENT, 11, 0); tick();
-            paint("RETRY SOON", "CANCEL");
-            assert(call.link[0] == SLC && call.link[1] == SLC);
-            ms = since + RETRY_MS - 2; tick(); assert(call.phase == IDLE);
-            tick(); assert(call.link[0] == OPENING);
-            event(AUDIO_EVENT, 11, 3); tick();
-            // A second slow start on this same control must not make a loop.
-            if (n == 3) ms += 1430 - 5;
-            packet(0, n, false); tick();
-        }
-        assert(call.link[1] == OPENING && last_audio == 22);
-        event(AUDIO_EVENT, 22, 3); tick();
-        paint("PREPARING", "CANCEL");
-        for (int j=0; j<8; j++) packet(j%2, n, j>=4);
-        tick(); paint("TALKING", "END CALL");
-        assert(!strcmp(a_text, "MSBC OK") && !strcmp(b_text, "MSBC OK"));
-        assert(view.live && view.c[0].relay == 2 && view.c[1].relay == 2);
-        if (n == 20) break;
-        int lost = n%2, id = peers[lost][0];
-        // Alternate late control notifications with immediate control loss.
-        if (n%4 < 2) {
-            ms += STALL_MS;
-            tick(); paint("PREPARING", "CANCEL");
-            packet(1-lost, n, false);
-            ms += 5001; tick(); tick();
-            assert(call.phase == ENDING);
-            ms += 15000; tick();
-        }
-        ic_lost(peers[lost]);
-        event(CONTROL, id, 0); tick();
-        event(AUDIO_EVENT, id, 0);
-        event(AUDIO_EVENT, peers[1-lost][0], 0); tick();
-        assert(call.phase == IDLE && !view.live && !view.queued[0] && !view.queued[1]);
-        assert(view.handle[0] == NO_HANDLE && view.handle[1] == NO_HANDLE);
-        assert(!ic_packet(peers[lost], 100+lost, 0, FRAME, FRAME, NULL, 0, 1, NULL));
-    }
-    puts("PASS slow A after reconnect: one silent reopen at 1000/1430 ms, none at 999, both controls retained");
-    // Reproduce the field symptom: packets continue but one source no longer
-    // passes the format check. Both service links survive the audio restart.
-    unsigned valid = view.c[0].valid;
-    ms += STALL_MS;
-    tick(); paint("PREPARING", "CANCEL");
-    for (int i=0; i<600 && call.phase == PREPARING; ++i) {
-        uint8_t invalid[FRAME] = {0}, out[FRAME];
-        ms += 4;
-        assert(ic_packet(peers[0], 100, 0, FRAME, FRAME, invalid, FRAME, 0, out) == FRAME);
-        assert(!memcmp(out+2, silence, BODY));
-        ic_sent(100, 1);
-        ic_completed(100, 1);
-        packet(1, 20, false);
-        tick();
-    }
-    assert(view.c[0].valid == valid && view.c[0].bad > 500);
-    assert(call.phase == ENDING && call.culprit == 0 && !strcmp(call.reason,"NO DATA"));
+    assert(call.link[0] == OPENING && last_audio == 11);
+    event(AUDIO_EVENT, 11, 3);
+    ms += delay - 4;
+    packet(11, 0, session, silence);
     tick();
-    event(AUDIO_EVENT, 11, 0); event(AUDIO_EVENT, 22, 0);
-    ms = UINT32_MAX - 1000;
-    tick(); paint("RETRY SOON", "CANCEL");
-    assert(!view.live && !view.queued[0] && !view.queued[1]);
-    assert(call.link[0] == SLC && call.link[1] == SLC);
-    ms += RETRY_MS-2; tick();
-    assert(call.phase == IDLE && retry);
-    tick();
-    assert(call.phase == PREPARING && call.link[0] == OPENING);
-    event(AUDIO_EVENT, 11, 3); tick(); packet(0, 21, false); tick();
-    event(AUDIO_EVENT, 22, 3); tick();
-    for (int j=0; j<8; ++j) packet(j%2, 21, j>=4);
-    tick(); paint("TALKING", "END CALL");
-    puts("PASS CALL automatic audio restart: invalid frames blocked, both controls kept, timer wrap");
-    input(OK, ++ms); tick(); tick();
-    event(AUDIO_EVENT, 11, 0); event(AUDIO_EVENT, 22, 0); tick();
-    paint("CAN START", "CALL");
-    assert(!view.live && !removed && !window && !lock);
-    ms += 60000; tick();
-    assert(!want_call && call.phase == IDLE);
-    puts("PASS CALL simulation: 3 failed checks, SYNC FULL, 10+10 automatic recoveries, fresh opposite bodies");
 }
-#else
-
-static void call_flow(void)
+static void begin_talk(int session)
 {
-    boot_with(2);
-    event(NAME, 22, 1);
-    event(NAME, 11, -1);
-    paint("CHECK HF", "CHECK");
-    assert(call.phase == IDLE && !window);
-    input(NEXT, ++ms);
-    paint("NO CALL", "P1 B");
-    input(NEXT, ++ms);
-    assert(action == REFRESH);
-    input(OK, ++ms);
-    assert(page == LOOKUP && last_connect == 11);
-    event(CONTROL, 11, 3);
-    event(NAME, 11, 0);
-    paint("CAN START", "CALL");
-    assert(!strcmp(a_text,"CONTROL") && !strcmp(b_text,"PAIRED"));
-    event(CONTROL, 33, 3);
-    event(AUDIO_EVENT, 33, 3);
-    assert(drops == 1 && hangups == 1 && !opened && !window);
-    input(OK, ++ms); tick();
+    assert(call.link[1] == OPENING && last_audio == 22);
+    event(AUDIO_EVENT, 22, 3); tick();
+    paint("CONNECTING", "CANCEL");
+    for (int j = 0; j < 8; ++j) {
+        int i = j%2;
+        packet(i ? 22 : 11, i, session, j < 4 ? silence : vectors[16*(1-i) + session%16]);
+    }
+    tick();
+    paint("TALKING", "VOL A");
+    assert(view.live && view.c[0].relay == 2 && view.c[1].relay == 2);
+    for (unsigned j = 0; j < sizeof tone_start/BODY; ++j) {
+        packet(11, 0, session, tone_start[j]);
+        packet(22, 1, session, tone_start[j]);
+    }
+    packet(11, 0, session, vectors[16+session%16]);
+    packet(22, 1, session, vectors[session%16]);
+    tick();
+    assert(!view.playing && view.live);
+}
+static void call_from_menu(void)
+{
+    assert(page == MENU && action == MAKE_CALL);
+    key(OK); tick();
+    assert(last_connect == 11);
+    event(CONTROL, 11, 3); tick();
     assert(last_connect == 22);
     event(CONTROL, 22, 3); tick();
-    assert(last_audio == 11);
-    event(AUDIO_EVENT, 11, 3); tick();
-    assert(last_audio == 11);
-    view.ready[0]=true; tick();
-    assert(last_audio == 22);
-    event(AUDIO_EVENT, 22, 3); tick();
-    paint("PREPARING", "CANCEL");
-    assert(opened == 2 && !green);
-    view.ready[0]=view.ready[1]=true;
-    tick(); paint("PREPARING", "CANCEL");
-    view.live = true; tick();
-    paint("TALKING", "END CALL");
-    assert(!strcmp(a_text,"MSBC OK") && !strcmp(b_text,"MSBC OK"));
-    view.live = false; tick();
-    paint("PREPARING", "CANCEL");
-    view.live = true; tick();
-    paint("TALKING", "END CALL");
-    input(OK, ++ms); tick(); tick();
-    paint("ENDING", "WAIT");
-    assert(!green && hangups == 3 && stops);
-    event(AUDIO_EVENT, 11, 0); tick();
-    ms += 30001; tick();
-    paint("STOP TIME", "HOLD 35");
-    input(OK, ++ms); tick();
-    assert(call.phase == FAULT && call.link[1] == CLOSING && !green && hangups == 3);
-    event(AUDIO_EVENT, 22, 0); tick();
-    paint("STOP TIME", "CALL");
-    assert(!strcmp(a_text,"CONTROL") && !strcmp(b_text,"CONTROL") && !green);
-    input(OK, ++ms); tick();
-    paint("PREPARING", "CANCEL");
-    assert(call.link[0] == OPENING && call.link[1] == SLC && !green);
-    puts("PASS delayed close: start blocked until both controls ready, explicit CALL accepted");
-    event(AUDIO_EVENT, 11, 1); tick();
-    assert(!green && call.phase == ENDING && !window);
-    event(AUDIO_EVENT, 11, 0); tick();
-    paint("RETRY SOON", "CANCEL");
-    assert(!strcmp(a_text,"NO MSBC") && !strcmp(b_text,"CONTROL"));
-    if (setjmp(restart)==0) {
-        input(POWER, ++ms);
-        assert(false);
-    }
-    assert(drops == 3 && !window);
-    boot_with(2);
-    event(NAME, 22, 1);
-    event(NAME, 11, 0);
-    input(OK, ++ms); tick();
-    input(OK, ++ms); tick();
-    ms += 10500;
-    tick(); paint("ENDING", "WAIT");
-    int before = opened;
-    event(CONTROL, 11, 3);
-    assert(drops == 5 && opened == before);
-    event(CONTROL, 11, 0); tick(); paint("CAN START", "CALL");
-    input(OK, ++ms); tick();
-    event(CONTROL, 11, 3); tick();
-    event(CONTROL, 22, 3); tick();
-    assert(call.link[0] == OPENING);
-    input(OK, ++ms); tick();
-    event(AUDIO_EVENT, 11, 0); tick(); paint("CAN START", "CALL");
-    assert(opened == before && !green);
-    input(OK, ++ms); tick();
-    event(AUDIO_EVENT, 11, 3); tick();
-    ms += 5001; tick();
-    assert(call.phase == ENDING && call.link[1] == SLC);
-    event(AUDIO_EVENT, 11, 0); tick(); paint("RETRY SOON", "CANCEL");
-    assert(!strcmp(a_text, "NO DATA"));
-    ms += RETRY_MS; tick();
-    event(AUDIO_EVENT, 11, 3); view.ready[0]=true; tick();
-    assert(call.link[1] == OPENING);
-    event(SYNC_FULL, 22, 0); event(AUDIO_EVENT, 22, 0); tick();
-    assert(call.phase == ENDING && call.link[0] == CLOSING && call.link[1] == SLC);
-    int prior_drops = drops;
-    event(AUDIO_EVENT, 11, 0); tick();
-    ms += 20000; tick();
-    assert(drops == prior_drops+1 && call.phase == ENDING && !green);
-    event(CONTROL, 11, 0); tick(); paint("RETRY SOON", "CANCEL");
-    assert(call.link[0] == DOWN && call.link[1] == SLC && !strcmp(b_text, "SYNC FULL"));
-    ms += RETRY_MS; tick();
-    assert(last_connect == 11 && call.link[0] == DIALING);
-    boot_with(2);
-    event(NAME, 22, -1);
-    event(NAME, 11, -1);
-    paint("CHECK HF", "CHECK");
-    assert(next_action() == REFRESH);
-    boot_with(2);
-    event(NAME, 22, 1);
-    event(NAME, 11, 1);
-    paint("AMBIGUOUS", "HOLD 35");
-    assert(!green && !window);
+    start_link(0, 4);
+    begin_talk(0);
 }
 
-#endif
-
-#ifdef CONFIG_INTERCOM_LAB
-static void register_flow(void)
-{
-    boot_with(0);
-    paint("NO CALL", "ADD A");
-    assert(next_action() == ADD_B);
-    assert(!strcmp(a_text, "UNPAIRED") && !strcmp(b_text, "UNPAIRED"));
-    action = ADD_A;
-    input(OK, ++ms); event(FOUND, 11, 0); event(FOUND, 33, 0); event(SCAN_END, 0, 0);
-    assert(page == MENU && !window);
-    for (int i = 0; i < 2; i++) {
-        int id = i ? 22 : 11;
-        action = ADD_A+i;
-        input(OK, ++ms); event(FOUND, id, i); event(SCAN_END, 0, 0);
-        paint(i ? "BTR7" : "BTR5", "CONFIRM");
-        assert(!window);
-        input(OK, ++ms);
-        assert(window == id && last_connect == id);
-        saved[total++][0] = id;
-        event(AUTH, id, 0); event(CONTROL, id, 3);
-        assert(page == MENU && !window && count == i+1);
-    }
-    assert(known == 3 && peers[0][0] == 11 && peers[1][0] == 22);
-    assert(!selectable(DEL_A) && !selectable(DEL_B) && !removed);
-    event(CONTROL, 11, 0);
-    assert(selectable(DEL_A) && !selectable(DEL_B));
-    action = DEL_A;
-    input(OK, ++ms);
-    paint("DELETE A", "CONFIRM");
-    input(NEXT, ++ms);
-    assert(page == MENU && !removed);
-    input(OK, ++ms); input(OK, ++ms);
-    assert(removed == 11 && page == REMOVING);
-    saved[0][0] = 22; total=1;
-    event(REMOVE, 11, 0);
-    assert(!window && known == 2 && count == 1 && peers[1][0] == 22);
-}
-#endif
-
-#ifndef CONFIG_INTERCOM_LAB
 static void automatic_call(void)
 {
-    reset_board(2);
-    boot_radio(ESP_RST_SW);
+    factory(2);
+    for (int reason = 0; reason <= 12; ++reason) {
+        reboot(reason);
+#ifdef CONFIG_INTERCOM_LAB
+        assert(page == OFF && !want_call);
+#else
+        assert(want_call == (reason == ESP_RST_POWERON));
+        assert(page == (want_call ? CONNECTING : OFF));
+#endif
+        assert(!window);
+    }
+    reboot(ESP_RST_SW);
     ms += 60000; tick();
     assert(!want_call && page == OFF);
-    input(OK, ++ms);
-    assert(want_call && page == INIT);
-    input(OK, ++ms); // Cancel before identification; no delayed auto-start.
+    key(POWER); assert(page == OFF);
+    key(OK);
+    assert(want_call && job == STARTING);
+    key(OK);
     event(PROFILE, 0, ESP_HF_INIT_SUCCESS);
-    event(NAME, 22, 1); event(NAME, 11, 0);
     ms += 60000; tick();
-    assert(!want_call && call.phase == IDLE);
-    reset_board(2);
-    boot_radio(ESP_RST_POWERON);
-    assert(page == INIT && want_call && !window);
-    event(PROFILE, 0, ESP_HF_INIT_SUCCESS);
-    event(NAME, 22, -1); event(NAME, 11, 0);
-    tick(); paint("RETRY SOON", "CANCEL");
-    assert(known == 1 && !view.live);
-    ms += RETRY_MS; tick();
-    assert(page == LOOKUP && last_connect == 22);
-    event(CONTROL, 22, 0); tick();
-    assert(call.phase == IDLE && !window && known == 1);
-    ms += RETRY_MS; tick();
-    event(CONTROL, 22, 3); event(NAME, 22, 1); tick();
-    assert(known == 3 && last_connect == 11 && call.link[0] == DIALING);
+    assert(page == MENU && !want_call && call.phase == IDLE);
+    reboot(ESP_RST_POWERON);
+    if (page == OFF) key(OK);
+    event(PROFILE, 0, ESP_HF_INIT_SUCCESS); tick();
+    assert(known == 3 && call.link[0] == DIALING && last_connect == 11);
+    paint("CONNECTING", "CANCEL"); row(3, "DIALING");
     event(CONTROL, 11, 3); tick();
-    assert(call.link[0] == OPENING && call.link[1] == SLC);
-    input(OK, ++ms); tick();
+    assert(last_connect == 22);
+    for (int i=0; i<3; ++i) {
+        event(CONTROL, 22, 0); tick();
+        paint("RETRY SOON", "CANCEL");
+        assert(call.phase == IDLE && retry && call.link[0] == SLC);
+        ms = retry_at + RETRY_MS - 2; tick();
+        assert(call.phase == IDLE);
+        tick();
+        assert(call.link[1] == DIALING && !window);
+    }
+    event(CONTROL, 22, 3); tick();
+    assert(call.link[0] == OPENING);
+    key(OK); tick();
     event(AUDIO_EVENT, 11, 0); tick();
     ms += 60000; tick();
     assert(call.phase == IDLE && !want_call && !view.live);
+    boot_with(2);
+    key(OK); tick(); event(CONTROL, 11, 0); tick();
+    assert(retry);
+    key(OK); ms += 60000; tick();
+    assert(!retry && !want_call && call.phase == IDLE);
+    factory(1); reboot(ESP_RST_SW); key(OK);
+    event(PROFILE, 0, ESP_HF_INIT_SUCCESS); tick();
+    paint("SETUP", "PAIR A"); row(6, "PAIR BOTH");
+    assert(!want_call && !window && !last_connect);
+    puts("PASS boot: power-on only, incomplete slots, late peer, cancel startup, setup and retry");
+}
 
-    reset_board(2);
-    boot_radio(ESP_RST_POWERON);
-    event(PROFILE, 0, ESP_HF_INIT_SUCCESS);
-    event(NAME, 22, 1); event(NAME, 11, 0); tick();
-    assert(call.phase == PREPARING && call.link[0] == DIALING);
-    event(CONTROL, 11, 0); tick();
-    assert(call.phase == IDLE && retry);
-    input(OK, ++ms);
+static void volume_and_stop(void)
+{
+    boot_with(2);
+    assert(known == 3 && settings.addr[0][0] == 11 && settings.addr[1][0] == 22);
+    paint("READY", "CALL");
+    row(2, "A WF-1000XM"); row(4, "B AIRPODS P");
+    ms = activity + SLEEP_MS - 2; tick(); assert(!asleep);
+    tick(); paint("READY", "CALL"); assert(!light);
+    key(POWER); paint("READY", "CALL"); assert(light);
+    call_from_menu();
+    row(3, "MSBC  V08"); row(5, "MSBC  V08"); row(8, "0 NEXT 35OK");
+    assert(vgs[11] == 8 && vgs[22] == 8);
+    key(OK);
+    paint("VOL A", "0 -    35 +");
+    row(2, "WF-1000XM5"); row(3, "LEVEL 08/15"); row(4, "[=====----]");
+    row(5, "AUTO OK 3S"); row(8, "TALKING...");
+    key(NEXT);
+    assert(vgs[11] == 7 && stored.volume[0] == 7 && stored.volume[1] == 8);
+    for (unsigned j = 0; j < sizeof tone_level[7]/BODY; ++j) {
+        packet(11, 0, 0, tone_level[7][j]);
+        packet(22, 1, 0, vectors[0]);
+    }
+    int sent = sends, written = writes;
+    event(SPEAKER, 11, 7); event(SPEAKER, 33, 10); event(SPEAKER, 22, -1); event(SPEAKER, 22, 16);
+    assert(sent == sends && written == writes);
+    event(SPEAKER, 11, 0); event(SPEAKER, 22, 14);
+    assert(sent == sends && writes == written+2 && stored.volume[1] == 14);
+    key(NEXT); paint("VOL A", "0 -    35 +");
+    row(3, "LEVEL 00/15"); row(4, "[---------]");
+    assert(sent == sends && writes == written+2);
+    // Feed the live links throughout the countdown. Reset only on a local key.
+    for (int j = 0; j < 300; ++j) {
+        packet(11, 0, 0, NULL); packet(22, 1, 0, NULL);
+    }
+    tick(); paint("VOL A", "0 -    35 +"); row(5, "AUTO OK 1S");
+    fail_vgs = 1; key(OK); fail_vgs = 0;
+    assert(stored.volume[0] == 0 && settings.volume[0] == 0);
+    key(OK);
+    assert(vgs[11] == 1 && stored.volume[0] == 1);
+    for (int j = 0; j < 374; ++j) {
+        packet(11, 0, 0, NULL); packet(22, 1, 0, NULL);
+    }
+    ms = activity + 2998; tick();
+    assert(page == VOLUME);
+    tick(); paint("TALKING", "VOL A"); row(3, "MSBC  V01"); row(5, "MSBC  V14");
+    key(NEXT); key(OK); key(OK);
+    paint("VOL B", "0 -    35 +"); row(2, "AIRPODS PRO"); row(4, "[=========]");
+    assert(vgs[22] == 15 && stored.volume[0] == 1);
+    key(OK);
+    assert(vgs[22] == 15 && sends == sent+2);
+    for (int j = 0; j < 375; ++j) {
+        packet(11, 0, 0, NULL); packet(22, 1, 0, NULL);
+    }
+    tick(); paint("TALKING", "VOL A");
+    for (int j = 0; j < 1875; ++j) {
+        packet(11, 0, 0, NULL); packet(22, 1, 0, NULL);
+    }
+    tick(); paint("TALKING", "VOL A"); assert(!light && view.live);
+    key(NEXT); paint("TALKING", "VOL A"); assert(light);
+    key(NEXT); paint("TALKING", "VOL B");
+    key(NEXT); paint("TALKING", "END CALL");
+    int before = drops;
+    key(OK); tick(); paint("READY", "CALL");
+    assert(!want_call && !view.live && !view.queued[0] && !view.queued[1]);
+    key(OK); tick();
+    assert(want_call && page == CONNECTING && call.phase == ENDING);
+    for (unsigned j = 0; j < sizeof tone_end/BODY; ++j) {
+        packet(11, 0, 0, tone_end[j]); packet(22, 1, 0, tone_end[j]);
+    }
+    tick(); tick();
+    assert(call.link[0] == CLOSING && call.link[1] == CLOSING);
+    event(AUDIO_EVENT, 11, 0); tick();
+    assert(call.phase == ENDING && drops == before);
+    event(AUDIO_EVENT, 22, 0); tick();
+    assert(call.link[0] == SLC && call.link[1] == SLC);
+    tick(); assert(call.link[0] == OPENING && !retry);
+    start_link(1, 4); begin_talk(1);
+    assert(vgs[11] == 1 && vgs[22] == 15 && drops == before);
+    if (!setjmp(restart)) { key(POWER); assert(0); }
+    assert(!window && drops == before+2);
+    reboot(ESP_RST_SW);
+    assert(page == OFF && settings.volume[0] == 1 && settings.volume[1] == 15);
+    puts("PASS VGS: independent TX/RX, bounds, tone, 3 s, 15 s wake, END/CALL, retained SLC and volume");
+}
+
+static void recovery(void)
+{
+    boot_with(2);
+    key(OK); tick();
+    event(CONTROL, 11, 3); tick(); event(CONTROL, 22, 3); tick();
+    start_link(0, 4);
+    event(SYNC_FULL, 22, 0); tick();
+    event(AUDIO_EVENT, 22, 0); event(AUDIO_EVENT, 11, 0); tick();
+    assert(call.link[0] == CLOSING && call.link[1] == SLC);
+    event(CONTROL, 11, 0); tick(); paint("RETRY SOON", "CANCEL"); row(5, "SYNC FULL");
+    for (int n = 0; n <= 20; ++n) {
+        int missing = n ? (n-1)%2 : 0;
+        assert(call.link[missing] == DOWN && call.link[1-missing] == SLC);
+        assert(want_call && retry && call.phase == IDLE);
+        ms = retry_at + RETRY_MS-2; tick(); assert(call.phase == IDLE);
+        tick(); assert(last_connect == settings.addr[missing][0]);
+        event(CONTROL, last_connect, 3); tick();
+        start_link(n, n == 1 ? 1430 : n == 3 ? 1000 : n == 5 ? 999 : 4);
+        if (n == 1 || n == 3) {
+            assert(!fresh_a && !view.live && !view.queued[0] && !view.queued[1]);
+            assert(call.link[0] == CLOSING && call.link[1] == SLC);
+            assert(!strcmp(call.reason, "REOPEN") && last_audio == 11);
+            event(AUDIO_EVENT, 11, 0); tick();
+            assert(call.link[0] == SLC && call.link[1] == SLC);
+            ms += RETRY_MS; tick();
+            start_link(n, 1430); // No second reopen on this same control.
+        }
+        begin_talk(n);
+        if (n == 20) break;
+        int lost = n%2, id = settings.addr[lost][0], other = settings.addr[1-lost][0];
+        if (n%3 == 1) { key(NEXT); key(OK); assert(page == VOLUME); }
+        if (n%4 < 2) {
+            ms += STALL_MS; tick(); paint("LINK LOST", "CANCEL");
+            packet(other, 1-lost, n, silence);
+        }
+        ic_lost(settings.addr[lost]);
+        if (n%4 == 3) event(AUDIO_EVENT, id, 0);
+        event(CONTROL, id, 0); tick();
+        assert(!view.live && !view.queued[0] && !view.queued[1] && !window);
+        assert(call.phase == ENDING && !asleep);
+        for (unsigned j = 0; j < sizeof tone_lost/BODY; ++j)
+            packet(other, 1-lost, n, tone_lost[j]);
+        tick();
+        assert(call.link[1-lost] == CLOSING);
+        event(AUDIO_EVENT, id, 0); event(AUDIO_EVENT, other, 0); tick();
+        assert(view.handle[0] == NO_HANDLE && view.handle[1] == NO_HANDLE);
+        assert(!ic_packet(settings.addr[lost], 100+id, 0, FRAME, FRAME, NULL, 0, 1, NULL));
+    }
+    puts("PASS recovery: SYNC FULL, slow A at 999/1000/1430 ms, 10+10 losses and fresh opposite bodies");
+
+    unsigned valid = view.c[0].valid;
+    ms += STALL_MS; tick();
+    for (int i = 0; i < 600 && call.phase == PREPARING; ++i) {
+        uint8_t invalid[FRAME] = {0}, out[FRAME];
+        ms += 4;
+        assert(ic_packet(settings.addr[0], 111, 0, FRAME, FRAME, invalid, FRAME, 0, out) == FRAME);
+        assert(!memcmp(out+2, silence, BODY));
+        ic_sent(111, 1); ic_completed(111, 1);
+        packet(22, 1, 20, silence); tick();
+    }
+    assert(view.c[0].valid == valid && view.c[0].bad > 500);
+    assert(call.phase == ENDING && call.culprit == 0 && !strcmp(call.reason,"NO DATA"));
+    ms += 400; tick(); tick();
+    event(AUDIO_EVENT, 11, 0); event(AUDIO_EVENT, 22, 0);
+    ms = UINT32_MAX - 1000;
+    tick(); paint("RETRY SOON", "CANCEL");
+    assert(call.link[0] == SLC && call.link[1] == SLC);
+    ms += RETRY_MS-2; tick(); assert(call.phase == IDLE && retry);
+    tick(); start_link(21, 4); begin_talk(21);
+    key(NEXT); key(NEXT); key(OK);
+    ms += 400; tick(); tick();
+    event(AUDIO_EVENT, 11, 0); event(AUDIO_EVENT, 22, 0); tick();
     ms += 60000; tick();
-    assert(!want_call && !retry && call.phase == IDLE);
-    puts("PASS automatic boot: identify both, late peer, cancel setup and retry, software stop stays off");
+    assert(!want_call && call.phase == IDLE && !view.live && !removed && !window);
+    puts("PASS blocked invalid stream, tone timeout, automatic audio restart, timer wrap, intentional stop");
+}
+
+static void select_slot(unsigned target)
+{
+    assert(page == MENU && job == NONE && call.phase == IDLE);
+    for (int i = 0; action != PAIR_A+target && i < 4; ++i) key(NEXT);
+    assert(action == PAIR_A+target);
+    key(OK);
+    if (job == FREE_SLOT) event(CONTROL, settings.addr[target][0], 0);
+    assert(page == SCANNING && slot == target && job == INQUIRY);
+    paint(target ? "PAIR B" : "PAIR A", "CANCEL");
+    row(2, "SCANNING..."); row(3, "SET PAIR"); row(4, "MODE ON HF");
+}
+static void choose(int id)
+{
+    offer(id, "NEW HF", -51, false); event(SCAN_END, 0, 0);
+    assert(found == 1 && pick == 0 && !window);
+    key(OK);
+    assert(page == PAIRING && window == id && last_connect == id && job == AUTHENTICATING);
+}
+static void authenticate(int id)
+{
+    add_bond(id);
+    event(AUTH, id, 0);
+    assert(!window);
+    event(CONTROL, id, 3);
+    assert(job == CHECK_MSBC && last_audio == id && vgs[id] == 8);
+    paint(slot ? "PAIRING B" : "PAIRING A", "CANCEL");
+    row(3, "CHECK MSBC");
+}
+static void complete_pair(int id)
+{
+    event(AUDIO_EVENT, id, 3); tick();
+    assert(job == CHECK_DATA && !view.live && stored.addr[slot][0] != id);
+    packet(id, slot, 1, silence); tick();
+    assert(page == MENU && !window && stored.addr[slot][0] == id && call.phase == ENDING);
+    assert(!view.live && settings.volume[slot] == 8);
+    for (unsigned j = 0; j < sizeof tone_paired/BODY; ++j)
+        packet(id, slot, 2, tone_paired[j]);
+    tick(); assert(call.link[slot] == CLOSING);
+    event(AUDIO_EVENT, id, 0); tick(); tick();
+    assert(!view.live && call.link[slot] == SLC && call.phase == IDLE);
+}
+
+static void pairing_limits(void)
+{
+    static const char *const message[] = {"AUTH TIME", "NO MSBC", "NO DATA"};
+    static const unsigned timeout[] = {30000, 15000, 5000};
+    boot_with(2);
+    ms = UINT32_MAX - 1000;
+    for (int stage = 0; stage < 3; ++stage) {
+        select_slot(1); choose(44);
+        if (stage) authenticate(44);
+        if (stage == 2) {
+            event(AUDIO_EVENT, 44, 3);
+            uint8_t in[FRAME] = {1,8}, out[FRAME];
+            memcpy(in+2, vectors[16], BODY);
+            assert(ic_packet(candidates[0].addr, 144, 0, FRAME, FRAME, in, FRAME, 0, out) == FRAME);
+            ic_sent(144, 1); // Missing controller completion cannot confirm a new registration.
+            assert(!memcmp(out+2, silence, BODY));
+        }
+        ms = job_since + timeout[stage] - 2; tick();
+        assert(page == PAIRING && !view.live && !view.ready[1]);
+        tick();
+        assert(page == MENU && !strcmp(notice, message[stage]) && job == ABORT_PAIR);
+        assert(!window && known == 3 && stored.addr[1][0] == 22 && !want_call);
+        event(CONTROL, 44, 0);
+        if (stage) acknowledge_removal(44);
+        assert(job == NONE && total == 2 && !present(stored.pending));
+    }
+    select_slot(0);
+    for (int i = 0; i <= MAX_FOUND; ++i) offer(40+i, "", -80, false);
+    offer(40, "HEADSET", -30, true);
+    event(SCAN_END, 0, 0);
+    assert(found == MAX_FOUND && !strcmp(candidates[0].name, "HEADSET"));
+    for (unsigned i = 0; i < MAX_FOUND; ++i) key(NEXT);
+    assert(pick == found);
+    key(NEXT); key(OK);
+    assert(page == MENU && !window);
+    while (total < CONFIG_BT_SMP_MAX_BONDS) add_bond(100+total);
+    select_slot(0); offer(55, "EXTRA", -45, true); event(SCAN_END, 0, 0); key(OK);
+    assert(page == MENU && !strcmp(notice, "BONDS FULL") && !window && !removed);
+    assert(known == 3 && total == CONFIG_BT_SMP_MAX_BONDS && !present(stored.pending));
+    puts("PASS pairing limits: authentication, mSBC and data deadlines, full scan and key storage");
+}
+
+static void partial_registration(void)
+{
+    // Old keys alone have no slot assignment. Never guess from order or name.
+    factory(0); add_bond(11); add_bond(22);
+    reboot(ESP_RST_SW); key(OK); event(PROFILE, 0, 0); tick();
+    assert(page == MENU && !known && !want_call && total == 2 && !removed);
+    select_slot(1); choose(22);
+    assert(!present(stored.pending));
+    event(CONTROL, 22, 3); assert(job == CHECK_MSBC && !window);
+    complete_pair(22);
+    assert(known == 2 && !removed && total == 2 && !present(stored.pending));
+
+    // Only A still has a key. Power fails while B pairs with its old address.
+    factory(2); saved[0][0] = 11; total = 1;
+    reboot(ESP_RST_SW); key(OK); event(PROFILE, 0, 0); tick();
+    assert(known == 1 && !want_call && page == MENU);
+    select_slot(1); choose(22);
+    assert(stored.pending[0] == 22 && !present(stored.addr[1]) && stored.addr[0][0] == 11);
+    add_bond(22);
+    reboot(ESP_RST_SW); key(OK); event(PROFILE, 0, 0);
+    assert(job == REMOVING && removed == 22);
+    acknowledge_removal(22);
+    assert(total == 1 && known == 1 && !want_call && !present(stored.pending));
+    select_slot(1); choose(22); authenticate(22); complete_pair(22);
+    assert(known == 3 && !removed);
+    puts("PASS interrupted pairing: unassigned keys, missing key, same-address retry and cleanup");
+}
+
+static void pairing_and_reset(void)
+{
+    boot_with(0); paint("SETUP", "PAIR A");
+    row(2, "A EMPTY"); row(3, "NOT PAIRED");
+    key(NEXT); paint("SETUP", "PAIR B"); row(6, "PAIR BOTH"); key(NEXT); assert(action == PAIR_A);
+    select_slot(0); key(OK); assert(page == MENU && job == CANCEL_SCAN && cancels);
+    offer(11, "LATE", -90, false); event(SCAN_END, 0, 0);
+    assert(!window && !found && job == NONE);
+    select_slot(0); event(SCAN_END, 0, 0); paint("PICK A", "RESCAN");
+    key(OK); assert(job == INQUIRY);
+    offer(12, "SAME", -78, false); offer(13, "SAME", -85, false);
+    event(SCAN_END, 0, 0); assert(found == 2);
+    key(NEXT); key(NEXT); paint("PICK A", "RESCAN");
+    key(NEXT); paint("PICK A", "CANCEL"); key(OK);
+    assert(page == MENU && !window);
+    select_slot(0);
+    offer(33, "OLD BT EAR", -66, false);
+    offer(11, "", -41, true); offer(11, "WF-1000XM5", 127, false);
+    event(SCAN_END, 0, 0); paint("PICK A", "PAIR THIS");
+    row(2, "FOUND 1/2"); row(3, "OLD BT EAR"); row(5, "HFP?");
+    key(NEXT); paint("PICK A", "PAIR THIS"); row(2, "FOUND 2/2");
+    row(3, "WF-1000XM5"); row(4, "RSSI -41"); row(5, "HFP READY");
+    key(OK); paint("PAIRING A", "CANCEL"); row(3, "AUTH...");
+    assert(window == 11 && last_connect == 11);
+    event(AUTH, 55, 0);
+    event(CONTROL, 11, 3); assert(job == AUTHENTICATING);
+    add_bond(11); event(AUTH, 11, 0);
+    assert(job == CHECK_MSBC && !window);
+    complete_pair(11);
+    paint("SETUP", "PAIR A"); row(6, "PAIRED OK");
+    assert(!removed && known == 1);
+    select_slot(1); offer(11, "OTHER SLOT", -30, true); assert(!found);
+    choose(22); authenticate(22); complete_pair(22);
+    paint("READY", "CALL"); row(6, "PAIRED OK");
+    assert(total == 2 && known == 3 && !want_call);
+    event(SPEAKER, 11, 12); event(SPEAKER, 22, 5);
+    assert(stored.volume[0] == 12 && stored.volume[1] == 5);
+
+    for (int failure=0; failure<5; ++failure) {
+        select_slot(0); choose(33);
+        if (failure == 0) {
+            key(OK);
+            event(CONTROL, 33, 3); // Late successful connection after cancel.
+        } else if (failure == 1) {
+            event(AUTH, 33, 1);
+        } else {
+            authenticate(33);
+            if (failure == 2) key(OK);
+            else {
+                event(AUDIO_EVENT, 33, failure == 3 ? ESP_HF_AUDIO_STATE_CONNECTED :
+                                                       ESP_HF_AUDIO_STATE_DISCONNECTED);
+                paint("READY", "CALL"); row(6, "NO MSBC");
+            }
+        }
+        assert(page == MENU && !window && job == ABORT_PAIR);
+        event(CONTROL, 33, 0);
+        if (failure >= 2) acknowledge_removal(33);
+        assert(job == NONE && !removed && count == 2 && !present(stored.pending));
+        assert(stored.addr[0][0] == 11 && stored.volume[0] == 12 && call.link[1] == SLC);
+    }
+    select_slot(0); choose(33); authenticate(33); complete_pair(33);
+    assert(removed == 11 && stored.pending[0] == 11 && stored.addr[0][0] == 33);
+    assert(stored.volume[1] == 5 && stored.addr[1][0] == 22);
+    // Power interruption between replacing the slot and removing the old key.
+    reboot(ESP_RST_SW); start_radio(false); event(PROFILE, 0, 0);
+    assert(job == REMOVING && known == 3);
+    acknowledge_removal(11);
+    assert(job == NONE && count == 2 && !present(stored.pending));
+    assert(!strcmp(stored.name[0], "NEW HF"));
+    select_slot(1); choose(44); authenticate(44);
+    reboot(ESP_RST_SW); start_radio(false); event(PROFILE, 0, 0);
+    acknowledge_removal(44);
+    assert(total == 2 && settings.addr[1][0] == 22 && settings.volume[1] == 5);
+    puts("PASS pairing: scan, duplicate names, rescan, cancel, SSP, CVSD refusal, replace and power loss");
+
+    key(OK); tick(); event(CONTROL, 33, 3); tick(); event(CONTROL, 22, 3); tick();
+    key(OK); tick(); event(AUDIO_EVENT, 33, 0); tick();
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        key(NEXT); key(NEXT); key(NEXT); paint("READY", "RESET ALL"); key(OK);
+        paint("RESET ALL", "NO CANCEL"); row(2, "FORGET BOTH"); row(3, "A AND B ?");
+        assert(!confirm);
+        if (attempt) { key(NEXT); paint("RESET ALL", "YES ERASE"); }
+        key(OK);
+        if (!attempt) assert(total == 2 && !removed && page == MENU && !stored.resetting);
+    }
+    assert(job == RESET_LINKS && !removed);
+    event(CONTROL, 22, 0); tick(); assert(!removed);
+    event(CONTROL, 33, 0); tick();
+    assert(removed == 33 && stored.resetting && !known);
+    acknowledge_removal(33);
+    reboot(ESP_RST_SW); key(OK); event(PROFILE, 0, 0);
+    acknowledge_removal(22);
+    paint("SETUP", "PAIR A"); row(6, "CLEARED");
+    assert(!known && !total && !want_call && !stored.resetting);
+    assert(!present(stored.addr[0]) && !present(stored.addr[1]));
+    assert(stored.volume[0] == 8 && stored.volume[1] == 8);
+    puts("PASS RESET ALL: default NO, close before removal, restart-safe clear of keys, names and volume");
+}
+
+static void failures(void)
+{
+    boot_with(2);
+    int before = drops;
+    event(CONTROL, 33, 3); event(AUDIO_EVENT, 33, 3);
+    assert(drops == before+1 && hangups && !window);
+    key(OK); tick(); key(OK); tick();
+    assert(call.phase == ENDING);
+    event(CONTROL, 11, 3);
+    assert(drops == before+3);
+    ms += 30001; tick(); paint("ERROR", "HOLD 35"); row(6, "STOP TIME");
+    event(CONTROL, 11, 0); key(NEXT); key(OK); tick();
+    assert(page == ERROR_PAGE && !window && !want_call);
+    if (!setjmp(restart)) { key(POWER); assert(0); }
+    boot_with(1); select_slot(1); fail_write = 1;
+    offer(33, "HF", -40, false); event(SCAN_END, 0, 0); key(OK);
+    paint("ERROR", "HOLD 35"); row(6, "NVS ERROR");
+    assert(!window && total == 1 && stored.addr[0][0] == 11);
+    boot_with(0); select_slot(1); choose(44);
+    event(STOP, 0, 0);
+    assert(page == ERROR_PAGE && !window && !view.live);
+    boot_with(2); call_from_menu(); key(OK);
+    event(BOND_ERROR, 0, 0); tick(); paint("ERROR", "HOLD 35"); row(6, "NVS ERROR");
+    assert(!view.live && !want_call && !window);
+    puts("PASS fail closed: unknown links, late SLC, STOP TIME, NVS, queue overflow and reboot");
+}
+
+#ifdef CONFIG_INTERCOM_PROBE
+static void wired(void)
+{
+    factory(2); reboot(ESP_RST_SW);
+    wire = "IC?\nICO\n"; probe(ms);
+    assert(job == STARTING && !want_call);
+    event(PROFILE, 0, 0); tick();
+    wire = "ICC\nICR\nICPAIR\nIC?\n"; probe(ms);
+    assert(!strcmp(log_line, "PROBE 3 3 0 0 2\n") && job == NONE && !window && !want_call);
+    wire = "ICS\n"; probe(ms);
+    assert(call.mode == TEST_PATH && call.phase == PREPARING && !want_call);
+    wire = "IC?\n"; probe(ms);
+    assert(!strcmp(log_line, "PROBE 3 3 1 3 2\n"));
+    wire = "ICE\n"; probe(ms); tick();
+    assert(call.phase == IDLE);
+    call_from_menu();
+    key(OK); assert(page == VOLUME);
+    wire = "ICE\n"; probe(ms);
+    assert(!want_call && call.phase == ENDING && page == MENU);
+    puts("PASS probe: wired status, test-only input, no pairing or CALL, stop works in VOLUME");
 }
 #endif
 
 int main(void)
 {
     button_edges();
-    call_flow();
-#ifdef CONFIG_INTERCOM_LAB
-    register_flow();
-    puts("PASS lab menu doubles: ambiguous discovery, explicit pairing, cancel, single removal");
-#else
     automatic_call();
-    boot_with(1);
-    assert(page == ERROR_PAGE && !window && !removed);
-    puts("PASS protected menu doubles: names, both controls, readiness, end, off, refusal");
+    volume_and_stop();
+    recovery();
+    pairing_limits();
+    partial_registration();
+    pairing_and_reset();
+    failures();
+#ifdef CONFIG_INTERCOM_PROBE
+    wired();
 #endif
+    assert(!lock);
 }

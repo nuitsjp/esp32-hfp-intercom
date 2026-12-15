@@ -42,7 +42,8 @@ def selected(mode):
 
 
 def connected(s, mode):
-    if s.mode != mode or s.phase != 2 or s.page != 3 or s.mismatch or s.live != (mode in ROUTED):
+    pages = (2, 4) if mode == "CALL" else (3,)
+    if s.mode != mode or s.phase != 2 or s.page not in pages or s.mismatch or s.live != (mode in ROUTED):
         return False
     if not (0 < s.floor <= s.heap and 0 < s.known <= 3 and 0 <= s.ms and 0 < s.epoch):
         return False
@@ -93,6 +94,8 @@ def longest(lines, mode, *, strict=False):
         if strict and line.startswith(("INTERCOM", "INIT_ERROR")):
             raise SystemExit("FAIL interruption: reboot or initialization error")
         if not line.startswith("IC2"):
+            if mode == "CALL" and line.strip() in ("STATE 2 OK", "STATE 4 OK"):
+                continue  # Opening and closing the volume panel keeps the same audio session.
             if line.startswith(("INTERCOM", "STATE", "INIT_ERROR", "EV 7 3 ", "EV 7 2 ")):
                 if strict and run:
                     raise SystemExit("FAIL interruption: state or connection event")

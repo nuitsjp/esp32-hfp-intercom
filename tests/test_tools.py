@@ -23,7 +23,7 @@ def record(i, mode="AB"):
     count = 100 + 130*i
     relay = count-10 if mode in evidence.ROUTED else 0
     fields = ["IC2", "abc01234", 1000*i, 3, mode, 2, int(mode in evidence.ROUTED),
-              165000, 164000, 31500*i, 8100*i, 3, 3, 0]
+              165000, 164000, 31500*i, 8100*i, 3, 2 if mode == "CALL" else 3, 0]
     for handle in (21, 36):
         fields.extend([4, handle, 0, 60, 1, count, 0, count, relay, count, 0, count-1,
                        0, 0, 11, 7, 56, 0, 1])
@@ -41,6 +41,16 @@ def with_errors(rows):
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_volume_is_the_same_call(self):
+        rows = [record(i, "CALL") for i in range(4)]
+        volume = rows[1].split()
+        volume[12] = "4"
+        rows[1:2] = ["STATE 4 OK", " ".join(volume), "STATE 2 OK"]
+        self.assertEqual(4, len(evidence.longest(rows, "CALL", strict=True)))
+        with self.assertRaisesRegex(SystemExit, "interruption"):
+            evidence.longest(rows + ["STATE 3 OK"], "CALL", strict=True)
+        self.assertFalse(evidence.connected(replace(evidence.parse(rows[0]), page=3), "CALL"))
+
     def test_positive(self):
         for mode in ("AB", "PATH", "CALL"):
             rows = [record(i, mode) for i in range(31)]
@@ -61,7 +71,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_no_splice(self):
         rows = [record(i) for i in range(31)]
-        for separator in ("INTERCOM 0.2.10 OFF reset=3", "IC2 truncated", "EV 7 3 0 0 65535",
+        for separator in ("INTERCOM 0.3.0 OFF reset=3", "IC2 truncated", "EV 7 3 0 0 65535",
                           "EV 7 2 1 0 0", "STATE 2 OK"):
             self.assertLess(len(evidence.longest(rows[:14]+[separator]+rows[14:], "AB")), 31)
         self.assertLess(len(evidence.longest(rows[:14]+rows[15:], "AB")), 31)
@@ -79,14 +89,14 @@ class EvidenceTests(unittest.TestCase):
         clean = [record(i, "PATH") for i in range(40)]
         setup = ["EV 7 3 0 3 21", "EV 7 3 1 3 36"]
         self.assertEqual(40, len(evidence.longest(setup+clean, "PATH", strict=True)))
-        for gap in (["INTERCOM 0.2.10 OFF reset=3"], ["EV 7 3 0 0 65535"],
+        for gap in (["INTERCOM 0.3.0 OFF reset=3"], ["EV 7 3 0 0 65535"],
                     ["IC2 truncated"], [record(5)], []):
             with self.assertRaisesRegex(SystemExit, "interruption"):
                 evidence.longest(clean[:5]+gap+clean[6:], "PATH", strict=True)
         with self.assertRaisesRegex(SystemExit, "interruption"):
             evidence.longest(clean+["EV 7 2 1 0 0"], "PATH", strict=True)
         with self.assertRaisesRegex(SystemExit, "interruption"):
-            evidence.longest(["INTERCOM 0.2.10 OFF reset=4"]+clean, "PATH", strict=True)
+            evidence.longest(["INTERCOM 0.3.0 OFF reset=4"]+clean, "PATH", strict=True)
 
     def test_invalid_link_or_accounting(self):
         for side in (0, 1):
@@ -129,7 +139,7 @@ class EvidenceTests(unittest.TestCase):
                                  "EV 2 2 3 30 30", "EV 15 1 12 2 0", "EV 5 2 1 2 3", "EV 7 3 1 3 21")):
             with self.assertRaisesRegex(SystemExit, "identity"):
                 evidence.verify_probe(opening[:j]+[bad]+opening[j+1:]+rows, run, "AB")
-        for extra in ([record(5)], ["INTERCOM 0.2.10 OFF reset=3"]):
+        for extra in ([record(5)], ["INTERCOM 0.3.0 OFF reset=3"]):
             with self.assertRaisesRegex(SystemExit, "restart"):
                 evidence.verify_probe(extra+opening+rows, run, "AB")
 
@@ -231,13 +241,13 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(valid, events.getvalue().splitlines())
 
     def test_filter(self):
-        for line in ("INTERCOM 0.2.10 AUTO reset=1", "INTERCOM 0.2.10 OFF reset=3",
+        for line in ("INTERCOM 0.3.0 AUTO reset=1", "INTERCOM 0.3.0 OFF reset=3",
                      "EV 19 0 1430 1000 0", "EV 20 0 10 23 41"):
             self.assertTrue(observe.STATUS.fullmatch(line))
         for line in ("unknown boot text", "EV 1 2 3 4 5 6", "PROBE 1 2 3 4 5 6",
                      "IC2 unexpected", "STATE 3 NAME: PRIVATE", record(3)+" data"):
             self.assertFalse(observe.RECORD.fullmatch(line) or observe.STATUS.fullmatch(line))
-        for invalid in ("C", "PAIR", "S\nICX", "DELETE", ""):
+        for invalid in ("C", "R", "PAIR", "S\nICX", "DELETE", ""):
             with self.assertRaises(ValueError):
                 observe.send(None, invalid)
 
@@ -323,6 +333,21 @@ class UpdateTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "Corrupt"):
                 flash.protected_image(d, "device")
 
+    def test_mismatched_probe_and_device_artifacts(self):
+        # Both variants have writable settings and pairing APIs. An intact ELF
+        # and binary for the wrong variant must still fail the preflight.
+        with TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "config").mkdir()
+            for selected, actual in (("probe", "device"), ("device", "probe")):
+                with self.subTest(selected=selected):
+                    config = Path("config/sdkconfig.json")
+                    shutil.copyfile(ROOT / ("build-" + selected) / config, d / config)
+                    for file in ("intercom.bin", "intercom.elf"):
+                        shutil.copyfile(ROOT / ("build-" + actual) / file, d / file)
+                    with self.assertRaisesRegex(SystemExit, "protected application"):
+                        flash.protected_image(d, selected)
+
     def test_wrong_flash_layout(self):
         t = flash.table.PartitionTable
         original = (ROOT / "build-device/partition_table/partition-table.bin").read_bytes()
@@ -332,7 +357,8 @@ class UpdateTests(unittest.TestCase):
             bad[offset] ^= 1
             with self.assertRaises(SystemExit):
                 flash.verify_layout(bytes(bad))
-        for key, value in (("offset", 0x300000), ("size", 0x13000), ("name", "other")):
+        for key, value in (("offset", 0x300000), ("size", 0x13000), ("name", "other"),
+                           ("readonly", True), ("encrypted", True)):
             parts = t.from_binary(original)
             setattr(parts[1], key, value)
             with self.assertRaisesRegex(SystemExit, "Layout"):

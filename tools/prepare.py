@@ -277,7 +277,7 @@ static void ic_return_slots(tSCO_CONN *link)
             @line(366)"""),
         (570, 570, "            if (fixed_queue_length(p_ccb->xmit_data_q) < 2) {"),
     ])
-    # Registration may only target the locally selected address in a lab build.
+    # Only the address confirmed on the two-button panel may obtain a new key.
     edit("stack/btm/btm_sec.c", [
         (3434, 3434, """    extern int ic_pair_allowed(const uint8_t *);
     if (btm_cb.pairing_disabled || !ic_pair_allowed(evt_data.bd_addr)) {"""),
@@ -289,16 +289,13 @@ static void ic_return_slots(tSCO_CONN *link)
         if (ic_pair_allowed(bd_addr.address)) {"""),
         (434, 434, "            /* Keep existing bonds on authentication failure. */"),
     ])
+    # Do not write a freshly loaded (possibly empty) key database on startup.
+    # A key present only in RAM must never count as a successful registration.
+    edit("btc/core/btc_config.c", [(102, 104, "")])
     edit("components/bt/common/osi/config.c", [
-        (86, 86, """#ifdef CONFIG_INTERCOM_LAB
-    @line(86)
-#else
-    err = nvs_open(filename, NVS_READONLY, &fp);
-#endif"""),
-        (447, 447, """{
-#ifndef CONFIG_INTERCOM_LAB
-    return false;
-#endif"""),
+        (587, 587, """    extern void ic_bond_error(void);
+    ic_bond_error();
+    @line(587)"""),
     ])
     # Do not replace user changes. The stamp identifies our own previous output.
     stamp = SDK / ".git/intercom.json"
@@ -331,3 +328,6 @@ static void ic_return_slots(tSCO_CONN *link)
 
 if __name__ == "__main__":
     prepare()
+    # All build variants use the generated mSBC notifications.
+    from vectors import generate
+    generate()

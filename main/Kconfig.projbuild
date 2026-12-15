@@ -1,5 +1,5 @@
 config INTERCOM_LAB
-    bool "Enable registration and removal ONLY on an authorized test unit"
+    bool "Lab build (boot with the radio off)"
     default n
 
 config INTERCOM_PROBE

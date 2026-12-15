@@ -1,5 +1,6 @@
 #include "relay.h"
 #include "silence.h"
+#include "tones.h"
 #ifdef CONFIG_INTERCOM_PROBE
 #include "vectors.h"
 #endif
@@ -73,6 +74,44 @@ static void paths(int a, int b)
     step(0, a, false, true); quiet();
     step(1, b, false, true); quiet();
     assert(!r.live);
+}
+
+static void notifications(int a, int b)
+{
+    start(true);
+    step(0, a, false, true);
+    step(1, b, false, true);
+    step(0, a, false, true);
+    step(1, b, false, true);
+    assert(r.live && r.side[1].used == 1);
+
+    // Replace only B->A. Each A->B body is still delivered unchanged.
+    Stream *dst = &r.side[0];
+    dst->tone = tone_level[15];
+    unsigned count = dst->remaining = sizeof tone_level[15] / BODY;
+    for (unsigned k = 0; k < count; ++k) {
+        now += 8;
+        in[0][25] = k;
+        step(0, a, false, true);
+        assert(out[0] == 1 && !out[59] && !memcmp(out+2, tone_level[15][k], BODY));
+        assert(!dst->forwarded && !dst->c.relay && !r.side[1].used);
+        in[1][25] = k + 1;
+        step(1, b, false, true); peer(1);
+    }
+    assert(!dst->remaining && r.side[1].c.drop == count && r.side[1].c.relay == count);
+    step(0, a, false, true); peer(0);
+    assert(dst->c.relay == 1 && out[25] == count);
+
+    // Only the final cue is allowed after END, even with fresh input.
+    relay_mute(&r);
+    assert(!r.live && !r.bridge && !dst->used && !r.side[1].used);
+    dst->tone = tone_end;
+    dst->remaining = sizeof tone_end / BODY;
+    step(0, a, false, true); assert(!memcmp(out+2, tone_end[0], BODY));
+    step(1, b, false, true); quiet();
+    relay_close(&r, 1);
+    assert(!dst->remaining);
+    step(0, a, false, true); quiet();
 }
 
 static void lost_half(void)
@@ -218,7 +257,11 @@ int main(void)
         assert(!valid_body(copy));
     }
     for (int a = HALF; a <= FRAME; a += HALF)
-        for (int b = HALF; b <= FRAME; b += HALF) paths(a, b);
+        for (int b = HALF; b <= FRAME; b += HALF) {
+            paths(a, b);
+            notifications(a, b);
+        }
+    puts("PASS relay cues: all 30/60-byte pairs, reverse speech, displaced bodies, mute and loss");
 
     start(false);
     for (int i = 0; i < 100; i++) {

@@ -32,6 +32,8 @@ typedef struct {
     uint8_t wire[FRAME], split[HALF], seq;
     Frame q[DEPTH];
     unsigned head, used;
+    const uint8_t (*tone)[BODY];
+    unsigned remaining;
     uint32_t last_rx, last_done, last_good, before_gate, bad_since;
     bool abnormal;
 } Stream;
@@ -48,6 +50,7 @@ typedef struct {
 void relay_reset(Relay *r, bool bridge);
 bool relay_open(Relay *r, int side, uint16_t handle, uint32_t now);
 void relay_close(Relay *r, int side);
+void relay_mute(Relay *r);
 void relay_tick(Relay *r, uint32_t now);
 int relay_packet(Relay *r, int side, uint16_t handle, int role, unsigned size,
                  const uint8_t *packet, unsigned len, bool bad, uint32_t now, uint8_t *out);

@@ -1,20 +1,5 @@
 #include "control.h"
-#include <string.h>
-
-int model(const uint8_t *name, unsigned length)
-{
-    int found = -1;
-    if (!name) return -1;
-    for (unsigned i = 0; i + 4 <= length && name[i]; i++) {
-        if (memcmp(name + i, "BTR", 3)) continue;
-        if (i + 4 < length && name[i+4] >= '0' && name[i+4] <= '9') continue;
-        int id = name[i+3] == '5' ? 0 : name[i+3] == '7' ? 1 : -1;
-        if (id < 0) continue;
-        if (found != -1 && id != found) return -1;
-        found = id;
-    }
-    return found;
-}
+#include <stddef.h>
 
 unsigned targets(Mode mode)
 {

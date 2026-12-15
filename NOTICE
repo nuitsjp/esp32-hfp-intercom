@@ -35,6 +35,7 @@ Copyright (C) 1999-2012 Broadcom Corporation
     common/include/common/bt_target.h
 
 Copyright 2015-2026 Espressif Systems (Shanghai) CO LTD
+    btc/core/btc_config.c
     btc/core/btc_dm.c
     btc/profile/std/hf_ag/btc_hf_ag.c
 

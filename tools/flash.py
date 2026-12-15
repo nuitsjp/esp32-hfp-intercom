@@ -31,7 +31,8 @@ def verify_layout(raw):
         raise SystemExit("Invalid partition table") from None
     layout = sorted((p.type, p.subtype, p.offset, p.size, p.encrypted) for p in parts)
     check(layout == [(0, 0, 0x10000, 0x200000, False), (1, 2, 0x3e0000, 0x10000, False)]
-          and any(p.name == "nvs" and p.type == 1 for p in parts), "Layout mismatch")
+          and any(p.name == "nvs" and p.type == 1 and not p.readonly for p in parts),
+          "Layout mismatch")
 
 
 def protected_image(build, variant):
@@ -53,8 +54,10 @@ def protected_image(build, variant):
         symbols = ELFFile(f).get_section_by_name(".symtab")
         check(symbols and symbols.get_symbol_by_name("esp_hf_ag_audio_connect")
               and symbols.get_symbol_by_name("ic_pair_allowed")
-              and not symbols.get_symbol_by_name("esp_bt_gap_remove_bond_device")
-              and not symbols.get_symbol_by_name("esp_bt_gap_start_discovery"),
+              and symbols.get_symbol_by_name("esp_bt_gap_remove_bond_device")
+              and symbols.get_symbol_by_name("esp_bt_gap_start_discovery")
+              and symbols.get_symbol_by_name("esp_hf_ag_volume_control")
+              and symbols.get_symbol_by_name(f"ic_build_{variant}"),
               "Not the protected application")
     return data
 

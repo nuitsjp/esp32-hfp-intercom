@@ -1,6 +1,7 @@
 #include "audio.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "tones.h"
 #include <string.h>
 
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
@@ -31,6 +32,33 @@ void audio_stop(void)
     portEXIT_CRITICAL(&lock);
 }
 
+void audio_notify(unsigned mask, Tone tone, unsigned volume)
+{
+    const uint8_t (*frames)[BODY];
+    unsigned count;
+#define PLAY(clip) do { frames = (clip); count = sizeof(clip) / BODY; } while (0)
+    switch (tone) {
+    case TONE_START: PLAY(tone_start); break;
+    case TONE_LOST: PLAY(tone_lost); break;
+    case TONE_LEVEL: PLAY(tone_level[volume]); break;
+    case TONE_END: PLAY(tone_end); break;
+    case TONE_PAIRED: PLAY(tone_paired); break;
+    default: return;
+    }
+#undef PLAY
+    portENTER_CRITICAL(&lock);
+    if (tone == TONE_LOST || tone == TONE_END || tone == TONE_PAIRED)
+        relay_mute(&relay);
+    for (int i = 0; i < SIDES; ++i) {
+        Stream *s = &relay.side[i];
+        if (s->up && (mask & (1u << i))) {
+            s->tone = frames;
+            s->remaining = count;
+        }
+    }
+    portEXIT_CRITICAL(&lock);
+}
+
 bool audio_open(int side, uint16_t handle, uint32_t now)
 {
     portENTER_CRITICAL(&lock);
@@ -51,6 +79,7 @@ void audio_snapshot(Snapshot *snap)
 #endif
     snap->epoch = relay.epoch;
     snap->work_us = work;
+    snap->playing = false;
     for (int i = 0; i < SIDES; i++) {
         Stream *s = &relay.side[i];
         snap->c[i] = s->c;
@@ -58,6 +87,7 @@ void audio_snapshot(Snapshot *snap)
         snap->handle[i] = s->up ? s->handle : NO_HANDLE;
         snap->queued[i] = s->used;
         snap->ready[i] = s->up && s->good && s->ack;
+        snap->playing |= s->tone != NULL;
     }
     portEXIT_CRITICAL(&lock);
 }
