@@ -151,6 +151,66 @@ static void test_tones(void)
     printf("PASS PC tones: %d correct opposite bodies per side, single and simultaneous\n", STEPS);
 }
 
+// Match the simulator pitches. Round note lengths to 7.5 ms frames and
+// append two quiet frames for the decoder and controller to drain.
+static void clip(FILE *f, unsigned frames, int first, int second)
+{
+    reset_encoder();
+    reset_decoder();
+    fputs("{\n", f);
+    for (int part = 0; part < (second ? 2 : 1); ++part) {
+        int hz = part ? second : first;
+        int rest = !part && second ? 4 : 2;
+        double x = 0, y = 0;
+        for (unsigned n = 0; n < frames + rest; ++n) {
+            for (int j = 0; j < 120; ++j) {
+                int t = 120 * n + j;
+                double angle = 2 * acos(-1.0) * hz * t / 16000;
+                double fade = exp(-4.38 * t / (120 * frames));
+                enc.as16PcmBuffer[j] = n < frames ? (int)(2600 * fade * sin(angle)) : 0;
+            }
+            SBC_Encoder(&enc);
+            assert(enc.u16PacketLength == BODY && valid_body(buf));
+            fputc('{', f);
+            for (int j = 0; j < BODY; ++j) fprintf(f, "%d,", buf[j]);
+            fputs("},\n", f);
+            OI_INT16 pcm[120];
+            decode(buf, pcm);
+            for (int j = 0; j < 120; ++j) {
+                double angle = 2 * acos(-1.0) * hz * (120*n+j) / 16000;
+                x += pcm[j] * sin(angle);
+                y += pcm[j] * cos(angle);
+                assert(abs(pcm[j]) < 3200);
+            }
+        }
+        assert(2 * hypot(x, y) / (120 * frames) > 400);
+    }
+    fputc('}', f);
+}
+
+static void notifications(void)
+{
+    FILE *f = fopen("tones.h", "w");
+    assert(f);
+    fputs("/* Generated locally by tools/vectors.py. */\n", f);
+    fputs("static const uint8_t tone_start[][BODY] = ", f);
+    clip(f, 11, 660, 880);
+    fputs(";\nstatic const uint8_t tone_lost[][BODY] = ", f);
+    clip(f, 13, 440, 330);
+    fputs(";\nstatic const uint8_t tone_end[][BODY] = ", f);
+    clip(f, 13, 520, 0);
+    fputs(";\nstatic const uint8_t tone_paired[][BODY] = ", f);
+    clip(f, 8, 780, 980);
+    fputs(";\nstatic const uint8_t tone_level[16][8][BODY] = {\n", f);
+    for (int v = 0; v < 16; ++v) {
+        clip(f, 6, 600 + 25*v, 0);
+        fputs(",\n", f);
+    }
+    fputs("};\n", f);
+    assert(fclose(f) == 0);
+    puts("PASS notifications: SDK decode, pitch and peak of 4 cues and 16 levels");
+}
+
 int main(void)
 {
     _Static_assert(sizeof(SINT32) == 4, "SDK encoder requires 32-bit long");
@@ -178,6 +238,7 @@ int main(void)
     reset_decoder();
     for (int i = 0; i < 65536; i++) decode_zero(patterns[(i*17 + i/32) % (TOTAL+1)]);
     test_tones();
+    notifications();
     FILE *f = fopen("vectors.h", "w");
     assert(f);
     fputs("/* Generated locally with the ESP-IDF mSBC encoder. Test only. */\n", f);

@@ -1,4 +1,4 @@
-"""Create and check local mSBC test frames using the pinned IDF on Windows."""
+"""Generate and decode-check mSBC notifications and test frames with the pinned IDF."""
 import os
 from pathlib import Path
 import subprocess

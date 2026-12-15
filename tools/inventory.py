@@ -67,6 +67,8 @@ def license_hint(name, data):
         return "Apache-2.0/indices0"
     if name == "app/generated/vectors.h":
         return "test-data/SDK-encoder"
+    if name == "app/generated/tones.h":
+        return "notifications/SDK-encoder"
     if name.startswith("app/build-"):
         return "IDF-generated"
     if name.startswith("app/"):

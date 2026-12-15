@@ -7,9 +7,9 @@ import time
 
 import serial
 
-COMMANDS = "?OABDERXSLM"
+COMMANDS = "?OABDEXSLM"
 RECORD = re.compile(r"IC2 [a-f0-9]{8} \d+ \d+ (A|B|AB|CALL|PATH)( -?\d+){47}")
-STATUS = re.compile(r"INTERCOM 0\.2\.10 (?:AUTO|OFF) reset=\d+|EV( -?\d+){5}|PROBE( \d+){5}|"
+STATUS = re.compile(r"INTERCOM 0\.3\.0 (?:AUTO|OFF) reset=\d+|EV( -?\d+){5}|PROBE( \d+){5}|"
                     r"STATE \d+ [A-Z0-9 ]{1,12}|INIT_ERROR \d+")
 
 

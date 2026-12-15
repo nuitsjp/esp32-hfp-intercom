@@ -14,10 +14,28 @@ static void expect(Operation op, int side)
 
 int main(void)
 {
-    assert(model((const uint8_t *)"FiiO BTR5", 9) == 0);
-    assert(model((const uint8_t *)"BTR7", 4) == 1);
-    assert(model((const uint8_t *)"BTR50", 5) < 0);
-    assert(model((const uint8_t *)"BTR5 BTR7", 9) < 0);
+    // END CALL closes each audio connection exactly once. Even a quick CALL
+    // must wait for both closes and then reuse both control connections.
+    c = (Control){.phase=ACTIVE, .mode=CALL, .link={WIDE,WIDE}};
+    finish(&c, -1, NULL, now);
+    expect(HANGUP, 0);
+    expect(HANGUP, 1);
+    expect(WAIT, -1);
+    audio_link(&c, 1, false, true, now);
+    assert(!begin(&c, CALL, 3, now));
+    expect(WAIT, -1);
+    audio_link(&c, 0, false, true, now);
+    expect(WAIT, -1);
+    assert(c.phase == IDLE && c.link[0] == SLC && c.link[1] == SLC);
+    assert(begin(&c, CALL, 3, now));
+    expect(AUDIO, 0);
+    audio_link(&c, 0, true, false, now);
+    expect(AUDIO, 1);
+    audio_link(&c, 1, true, false, now);
+    assert(advance(&c, true, now).op == WAIT && c.phase == ACTIVE);
+    puts("PASS END CALL and CALL: no SLC disconnect or reconnect, wait for both audio closes");
+
+    c = (Control){0};
     assert(!begin(&c, CALL, 1, now));
     assert(begin(&c, CALL, 3, now));
     expect(CONNECT, 0);

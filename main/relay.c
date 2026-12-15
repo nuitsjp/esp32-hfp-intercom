@@ -76,12 +76,21 @@ static void flush(Relay *r)
         Stream *s = &r->side[i];
         s->c.drop += s->used;
         s->used = s->head = 0;
+        s->tone = NULL;
+        s->remaining = 0;
         s->before_gate = s->c.tx;
         s->ack = s->good = s->second = s->tx_second = s->sending = s->forwarded = false;
         memset(s->q, 0, sizeof s->q);
         memset(s->wire, 0, FRAME);
         memset(s->split, 0, HALF);
     }
+}
+
+// Keep the eSCO clocks for a final notification, never buffered speech.
+void relay_mute(Relay *r)
+{
+    r->bridge = false;
+    flush(r);
 }
 
 void relay_reset(Relay *r, bool bridge)
@@ -155,7 +164,7 @@ static void playout(Stream *dst, Stream *src, bool live, uint32_t now)
     dst->wire[0] = 1;
     dst->wire[1] = header(dst->seq++);
     dst->wire[FRAME - 1] = 0;
-    dst->forwarded = live && src->used;
+    dst->forwarded = live && src->used && !dst->remaining;
     if (dst->forwarded) {
         Frame *f = &src->q[src->head];
         uint32_t age = now - f->at;
@@ -164,7 +173,18 @@ static void playout(Stream *dst, Stream *src, bool live, uint32_t now)
         pop(src);
     } else {
         if (live) ++dst->c.empty;
-        memcpy(dst->wire + 2, silence, BODY);
+        if (dst->remaining) {
+            // A notification takes the place of these frames. Never replay
+            // the displaced voice after the notification or delay the peer.
+            if (src->used) {
+                pop(src);
+                ++src->c.drop;
+            }
+            memcpy(dst->wire + 2, *dst->tone++, BODY);
+            --dst->remaining;
+        } else {
+            memcpy(dst->wire + 2, silence, BODY);
+        }
     }
     dst->sending = true;
 }
@@ -292,6 +312,9 @@ void relay_sent(Relay *r, uint16_t handle, bool accepted)
             ++s->c.fail;
             s->sending = s->tx_second = false;
         }
+        // playout consumed the frame at its first byte. The stop path must
+        // wait until the transport has also submitted the final 30-byte tail.
+        if (s->tone && !s->remaining && !s->tx_second) s->tone = NULL;
     }
 }
 

@@ -10,6 +10,19 @@ import acoustic as ac
 
 
 class AcousticTests(unittest.TestCase):
+    def test_notification_cues_outside_measurement_window(self):
+        # Leave the opening cue (210 ms) and the last END cue (112.5 ms)
+        # in the lead-in. Neither counts as relayed speech or off-state leakage.
+        ref = ac.pattern(0)
+        on = [0] * 24 + ref[:-24]
+        off = [0] * len(ref)
+        on[:42] = [2600] * 42
+        off[:23] = [2600] * 23
+        result = ac.score((ref, on), (ref, off), 0, 0)
+        self.assertEqual(result["samples"], ac.COUNT)
+        self.assertEqual(result["median_ms"], 120)
+        self.assertEqual(result["gaps_ms"], [])
+
     def test_stereo_measurement(self):
         with TemporaryDirectory() as temp:
             raw = array("h", ac.stimulus())

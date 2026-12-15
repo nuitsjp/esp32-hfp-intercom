@@ -114,4 +114,26 @@ int main(void)
     inject(1, 0, FRAME);
     assert(writes[1] == n && !lock);
     puts("PASS BTU hooks: reverse slots, gating, wrong identity, codec, partial input, send error, loss");
+
+    audio_begin(TEST_A, peers);
+    assert(audio_open(0, handles[1], clock_ms()));
+    audio_notify(1, TONE_PAIRED, 0);
+    uint8_t in[FRAME] = {1,8}, out[FRAME];
+    memcpy(in+2, silence, BODY);
+    const unsigned frames = sizeof tone_paired / BODY;
+    for (unsigned j = 0; j < frames; ++j) {
+        for (unsigned pos = 0; pos < FRAME; pos += HALF) {
+            ticks += 3750;
+            assert(ic_packet(peers[0], handles[1], 0, HALF, HALF, in+pos, HALF, 0, out+pos) == HALF);
+            audio_snapshot(&snap);
+            assert(snap.playing && !snap.live);
+            ic_sent(handles[1], 1);
+            ic_completed(handles[1], 1);
+            audio_snapshot(&snap);
+            assert(snap.playing == (pos == 0 || j+1 < frames));
+        }
+        assert(!memcmp(out+2, tone_paired[j], BODY));
+    }
+    audio_stop();
+    puts("PASS split cue: wait for the last half of the final frame before hangup");
 }

@@ -23,4 +23,3 @@ void finish(Control *c, int side, const char *reason, uint32_t now);
 void control_link(Control *c, int side, bool connected, uint32_t now);
 void audio_link(Control *c, int side, bool wide, bool closed, uint32_t now);
 Command advance(Control *c, bool flowing, uint32_t now);
-int model(const uint8_t *name, unsigned length);
