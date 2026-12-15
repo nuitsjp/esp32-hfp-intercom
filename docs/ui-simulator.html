@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 HFP Intercom — 画面・2ボタン操作シミュレーター</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #0f141b;
+    --panel: #171f2b;
+    --panel2: #1e2837;
+    --border: #2c3a4f;
+    --text: #e6eef8;
+    --muted: #8fa3bf;
+    --accent: #5eff9c;
+    --warn: #ffb531;
+    --danger: #ff5c6c;
+    --blue: #7ec8ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Yu Gothic UI", system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: #121923;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  header .meta {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .pill.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  main {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 16px;
+    padding: 16px;
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  /* Left: T-Display Device Mock */
+  .device-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .board {
+    background: linear-gradient(160deg, #1b222c, #11161d);
+    border: 2px solid #354152;
+    border-radius: 18px;
+    padding: 18px 22px 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+  }
+  .board-label {
+    font-size: 10px;
+    color: #6f829c;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .bezel {
+    background: #040608;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #2a3444;
+    position: relative;
+  }
+  canvas#lcd {
+    display: block;
+    image-rendering: pixelated;
+    border-radius: 2px;
+    transition: filter 0.25s ease, opacity 0.25s ease;
+  }
+  canvas#lcd.asleep {
+    filter: brightness(0.06);
+  }
+  .sleep-badge {
+    position: absolute;
+    inset: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    color: rgba(255,255,255,0.45);
+    font-size: 11px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .sleep-badge.show { opacity: 1; }
+
+  .hw-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    width: 100%;
+  }
+  .hw-btn {
+    position: relative;
+    overflow: hidden;
+    background: #232d3b;
+    border: 1px solid #415169;
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px 8px;
+    cursor: pointer;
+    user-select: none;
+    text-align: center;
+    transition: transform 0.06s ease, background 0.1s ease;
+  }
+  .hw-btn:active, .hw-btn.pressed {
+    transform: translateY(2px);
+    background: #2f3d52;
+  }
+  .hw-btn .pin {
+    display: block;
+    font-size: 10px;
+    color: var(--blue);
+    font-weight: 700;
+  }
+  .hw-btn .role {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .hw-btn .hint {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .hold-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    width: 0%;
+    background: var(--danger);
+    pointer-events: none;
+  }
+  .usb-port {
+    width: 46px;
+    height: 10px;
+    background: #2a3340;
+    border: 1px solid #4a5768;
+    border-radius: 3px;
+    margin-top: -4px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    width: 100%;
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .key-help {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .key-help kbd {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: var(--text);
+    font-family: monospace;
+  }
+
+  /* Right column */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Diagram */
+  .diagram-wrap {
+    overflow-x: auto;
+  }
+  svg#fsm {
+    width: 100%;
+    min-width: 720px;
+    height: auto;
+    display: block;
+  }
+  .node rect {
+    fill: #1b2432;
+    stroke: #3b4d68;
+    stroke-width: 1.5;
+    rx: 7;
+    transition: fill 0.15s, stroke 0.15s;
+  }
+  .node text {
+    fill: #cfe0f5;
+    font-size: 11px;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  .node text.sub {
+    fill: #7f95b2;
+    font-size: 9px;
+  }
+  .node.current rect {
+    fill: #133526;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+  .node.current text {
+    fill: #ffffff;
+    font-weight: 700;
+  }
+  .node.current.warn rect {
+    fill: #352912;
+    stroke: var(--warn);
+  }
+  .node.current.err rect {
+    fill: #3a171d;
+    stroke: var(--danger);
+  }
+  .edge {
+    fill: none;
+    stroke: #465a75;
+    stroke-width: 1.3;
+    marker-end: url(#arrow);
+  }
+  .edge-label {
+    fill: #8da4c2;
+    font-size: 9px;
+    text-anchor: middle;
+  }
+
+  /* Controls grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 720px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .peer-box {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .peer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .peer-title {
+    font-weight: 700;
+    color: var(--text);
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: #273244;
+    color: var(--muted);
+  }
+  .badge.ok { background: #143827; color: var(--accent); }
+  .badge.warn { background: #3b2d12; color: var(--warn); }
+  .badge.err { background: #3d181e; color: var(--danger); }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  button.ctrl {
+    background: #243043;
+    border: 1px solid #394b66;
+    color: var(--text);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  button.ctrl:hover { background: #2e3e56; }
+  button.ctrl.on { border-color: var(--accent); color: var(--accent); }
+  button.ctrl.warn { border-color: var(--warn); color: var(--warn); }
+  button.ctrl.danger { border-color: var(--danger); color: var(--danger); }
+
+  .log-box {
+    background: #0d1219;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    height: 150px;
+    overflow-y: auto;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 11px;
+  }
+  .log-line { margin: 2px 0; color: #b7c8de; }
+  .log-line .t { color: #647b99; margin-right: 6px; }
+  .log-line.tone { color: var(--accent); }
+  .log-line.err { color: var(--danger); }
+  .log-line.warn { color: var(--warn); }
+
+  .ear-indicator {
+    display: flex;
+    gap: 8px;
+    font-size: 11px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .ear-pill {
+    flex: 1;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    text-align: center;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .ear-pill.beep {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>ESP32 HFP Intercom — 実用UI シミュレーター (135×240 / 2ボタン)</h1>
+    <div class="meta">10行×11文字（panel.c 実寸仕様準拠）＋ 厳選8ユースケース ＋ 画面自動消灯・イヤホン通知音</div>
+  </div>
+  <div class="toolbar">
+    <button class="pill active" id="toggleScale">表示: 2x (270×480)</button>
+    <button class="pill active" id="toggleSound">通知音: ON</button>
+    <button class="pill active" id="toggleAutoSleep">自動消灯: 15秒</button>
+    <button class="pill" id="btnPowerOn">電源投入リセット</button>
+  </div>
+</header>
+
+<main>
+  <!-- Left: Hardware Mock -->
+  <section class="device-col">
+    <div class="board">
+      <div class="board-label">LILYGO T-DISPLAY (135×240)</div>
+      <div class="bezel">
+        <canvas id="lcd" width="270" height="480"></canvas>
+        <div class="sleep-badge" id="sleepBadge">BACKLIGHT OFF<br>(1回目押しで点灯のみ)</div>
+      </div>
+      <div class="hw-buttons">
+        <button class="hw-btn" id="btn0">
+          <span class="pin">GPIO0</span>
+          <span class="role" id="role0">NEXT</span>
+          <span class="hint">短押し (キー: A / ←)</span>
+        </button>
+        <button class="hw-btn" id="btn35">
+          <span class="pin">GPIO35</span>
+          <span class="role" id="role35">OK / HOLD OFF</span>
+          <span class="hint">短押し / 1.6s長押し (D / →)</span>
+          <div class="hold-bar" id="holdBar"></div>
+        </button>
+      </div>
+      <div class="usb-port" title="USB-C"></div>
+    </div>
+
+    <div class="ear-indicator">
+      <div class="ear-pill" id="earA">A イヤホン: 無音</div>
+      <div class="ear-pill" id="earB">B イヤホン: 無音</div>
+    </div>
+
+    <div class="card">
+      <h2>操作ガイド</h2>
+      <div class="key-help">
+        <div><kbd>A</kbd> / <kbd>←</kbd>: GPIO0 短押し（項目切替 / 音量−）</div>
+        <div><kbd>D</kbd> / <kbd>→</kbd>: GPIO35 短押し（決定 / 音量＋）</div>
+        <div><kbd>D</kbd> 長押し (1.6秒): 無線停止 / 強制再起動</div>
+        <div style="margin-top:6px;color:#ffb531">
+          ※通話中の初期カーソルは <b>VOL A</b> です（誤押しで通話が切れない設計）。通話終了は GPIO0 で <b>END CALL</b> を選んで GPIO35。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right: Diagram & Event Controls -->
+  <section class="right-col">
+    <!-- State Machine Diagram -->
+    <div class="card">
+      <h2>
+        <span>画面遷移図（現在地ハイライト）</span>
+        <span id="stateSummary" style="font-weight:400;color:var(--muted);font-size:11px"></span>
+      </h2>
+      <div class="diagram-wrap">
+        <svg id="fsm" viewBox="0 0 860 315">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b7294"/>
+            </marker>
+          </defs>
+
+          <!-- Edges -->
+          <path class="edge" d="M 110 70 L 175 70"/>
+          <text class="edge-label" x="142" y="63">35短 / 電源ON</text>
+
+          <path class="edge" d="M 295 70 L 365 70"/>
+          <text class="edge-label" x="330" y="63">両側mSBC OK</text>
+
+          <path class="edge" d="M 485 70 L 560 70"/>
+          <text class="edge-label" x="522" y="63">VOL A/B</text>
+
+          <path class="edge" d="M 560 88 C 525 112, 510 112, 485 88"/>
+          <text class="edge-label" x="522" y="114">3秒無操作</text>
+
+          <path class="edge" d="M 425 98 L 425 145 L 250 145 L 250 175"/>
+          <text class="edge-label" x="355" y="138">END CALL</text>
+
+          <path class="edge" d="M 235 98 L 235 175"/>
+          <text class="edge-label" x="205" y="138">CANCEL</text>
+
+          <path class="edge" d="M 265 175 L 265 98"/>
+          <text class="edge-label" x="292" y="158">CALL</text>
+
+          <path class="edge" d="M 305 202 L 375 202"/>
+          <text class="edge-label" x="340" y="195">PAIR A/B</text>
+
+          <path class="edge" d="M 495 202 L 560 202"/>
+          <text class="edge-label" x="527" y="195">候補発見</text>
+
+          <path class="edge" d="M 680 202 L 735 202"/>
+          <text class="edge-label" x="707" y="195">決定</text>
+
+          <path class="edge" d="M 795 230 L 795 282 L 260 282 L 260 230"/>
+          <text class="edge-label" x="530" y="275">登録完了 / 失敗 / CANCEL</text>
+
+          <path class="edge" d="M 185 202 L 130 202"/>
+          <text class="edge-label" x="157" y="195">RESET ALL</text>
+
+          <path class="edge" d="M 65 175 L 65 98"/>
+          <text class="edge-label" x="108" y="138">全画面:35長押し</text>
+
+          <!-- Nodes -->
+          <g class="node" data-page="OFF" transform="translate(10,42)">
+            <rect width="100" height="56"/>
+            <text x="50" y="24">OFF</text>
+            <text class="sub" x="50" y="40">無線停止</text>
+          </g>
+
+          <g class="node" data-page="CONNECTING" transform="translate(175,42)">
+            <rect width="120" height="56"/>
+            <text x="60" y="24">CONNECTING</text>
+            <text class="sub" x="60" y="40">接続・自動復帰</text>
+          </g>
+
+          <g class="node" data-page="TALKING" transform="translate(365,42)">
+            <rect width="120" height="56"/>
+            <text x="60" y="24">TALKING</text>
+            <text class="sub" x="60" y="40">全二重通話中</text>
+          </g>
+
+          <g class="node" data-page="VOLUME" transform="translate(560,42)">
+            <rect width="120" height="56"/>
+            <text x="60" y="24">VOLUME</text>
+            <text class="sub" x="60" y="40">音量調整(A/B)</text>
+          </g>
+
+          <g class="node" data-page="ERROR" transform="translate(735,42)">
+            <rect width="115" height="56"/>
+            <text x="57" y="24">ERROR</text>
+            <text class="sub" x="57" y="40">異常停止</text>
+          </g>
+
+          <g class="node" data-page="CONFIRM_RESET" transform="translate(10,175)">
+            <rect width="120" height="56"/>
+            <text x="60" y="24">CONFIRM</text>
+            <text class="sub" x="60" y="40">全消去確認</text>
+          </g>
+
+          <g class="node" data-page="MENU" transform="translate(185,175)">
+            <rect width="120" height="56"/>
+            <text x="60" y="24">MENU</text>
+            <text class="sub" x="60" y="40">待機・設定</text>
+          </g>
+
+          <g class="node" data-page="SCANNING" transform="translate(375,175)">
+            <rect width="120" height="56"/>
+            <text x="60" y="24">SCANNING</text>
+            <text class="sub" x="60" y="40">機器探索中</text>
+          </g>
+
+          <g class="node" data-page="PICK" transform="translate(560,175)">
+            <rect width="120" height="56"/>
+            <text x="60" y="24">PICK</text>
+            <text class="sub" x="60" y="40">候補選択</text>
+          </g>
+
+          <g class="node" data-page="PAIRING" transform="translate(735,175)">
+            <rect width="115" height="56"/>
+            <text x="57" y="24">PAIRING</text>
+            <text class="sub" x="57" y="40">認証・mSBC確認</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Simulated Bluetooth Environment -->
+    <div class="card">
+      <h2>擬似 Bluetooth 環境（相手機器の操作）</h2>
+      <div class="grid-2">
+        <div class="peer-box" id="peerBoxA"></div>
+        <div class="peer-box" id="peerBoxB"></div>
+      </div>
+
+      <div style="margin-top:10px">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px">クイックシナリオ（異常系・実用イベントの即時再現）</div>
+        <div class="btn-row">
+          <button class="ctrl" id="scUnpaired">初回未登録状態にする</button>
+          <button class="ctrl" id="scOneWay">片方向無音トラブル想定</button>
+          <button class="ctrl" id="scSleepNow">画面を今すぐ消灯</button>
+          <button class="ctrl warn" id="scStopTime">異常: STOP TIME 発生</button>
+          <button class="ctrl" id="scScanSet">スキャン候補を通常に戻す</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event Log -->
+    <div class="card">
+      <h2>
+        <span>イベント・トーン通知ログ</span>
+        <button class="ctrl" id="btnClearLog">ログ消去</button>
+      </h2>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // === 5x7 font from main/panel.c (extended minimally with - + / : . ? [ ] = for volume/UI) ===
+  const GLYPHS = {
+    'A':[14,17,17,31,17,17,17],'B':[30,17,17,30,17,17,30],'C':[15,16,16,16,16,16,15],
+    'D':[30,17,17,17,17,17,30],'E':[31,16,16,30,16,16,31],'F':[31,16,16,30,16,16,16],
+    'G':[15,16,16,23,17,17,15],'H':[17,17,17,31,17,17,17],'I':[14,4,4,4,4,4,14],
+    'J':[7,2,2,2,2,18,12],'K':[17,18,20,24,20,18,17],'L':[16,16,16,16,16,16,31],
+    'M':[17,27,21,21,17,17,17],'N':[17,25,25,21,19,19,17],'O':[14,17,17,17,17,17,14],
+    'P':[30,17,17,30,16,16,16],'Q':[14,17,17,17,21,18,13],'R':[30,17,17,30,20,18,17],
+    'S':[15,16,16,14,1,1,30],'T':[31,4,4,4,4,4,4],'U':[17,17,17,17,17,17,14],
+    'V':[17,17,17,17,17,10,4],'W':[17,17,17,21,21,27,17],'X':[17,17,10,4,10,17,17],
+    'Y':[17,17,10,4,4,4,4],'Z':[31,1,2,4,8,16,31],
+    '0':[14,17,19,21,25,17,14],'1':[4,12,4,4,4,4,14],'2':[14,17,1,2,4,8,31],
+    '3':[30,1,1,14,1,1,30],'4':[2,6,10,18,31,2,2],'5':[31,16,16,30,1,1,30],
+    '6':[14,16,16,30,17,17,14],'7':[31,1,2,4,8,8,8],'8':[14,17,17,14,17,17,14],
+    '9':[14,17,17,15,1,1,14],' ':[0,0,0,0,0,0,0],
+    '-':[0,0,0,31,0,0,0],'+':[0,4,4,31,4,4,0],'/':[1,2,2,4,8,8,16],
+    ':':[0,4,4,0,4,4,0],'.':[0,0,0,0,0,12,12],'?':[14,17,1,2,4,0,4],
+    '=':[0,0,31,0,31,0,0],'[':[14,8,8,8,8,8,14],']':[14,2,2,2,2,2,14]
+  };
+
+  // RGB565 colors from main/panel.c
+  const C = {
+    BG: '#081018',
+    BAND: '#101c28',
+    TITLE: '#9cc7ff',
+    LABEL: '#84cbff',
+    GREEN: '#5eff9c',
+    AMBER: '#ffb531',
+    RED: '#ff5c6c',
+    WHITE: '#ffffff'
+  };
+
+  // === Audio feedback (Web Audio API) ===
+  let audioCtx = null;
+  let soundEnabled = true;
+  function beep(freqs, dur = 0.08, target = 'AB') {
+    if (soundEnabled) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let t = audioCtx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.08, t + idx * (dur + 0.03));
+          gain.gain.exponentialRampToValueAtTime(0.001, t + idx * (dur + 0.03) + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t + idx * (dur + 0.03));
+          osc.stop(t + idx * (dur + 0.03) + dur);
+        });
+      } catch {}
+    }
+    const labelMap = {
+      'start': 'ピロリン♪ (通話開始)',
+      'lost': 'プープー (相手切断)',
+      'vol': 'ピッ (音量変更)',
+      'end': 'ポー (通話停止)',
+      'pair': 'ピピッ (登録完了)'
+    };
+    flashEar(target, freqs._name ? labelMap[freqs._name] : 'トーン');
+  }
+
+  function flashEar(target, text) {
+    ['A','B'].forEach(s => {
+      if (!target.includes(s)) return;
+      const el = document.getElementById('ear' + s);
+      el.textContent = `${s} イヤホン: ${text}`;
+      el.classList.add('beep');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => {
+        el.classList.remove('beep');
+        el.textContent = `${s} イヤホン: ${state.page === 'TALKING' || state.page === 'VOLUME' ? '通話音声中' : '無音'}`;
+      }, 1500);
+    });
+  }
+
+  // === Simulator State ===
+  const SCAN_POOL = [
+    { name: 'AIRPODS PRO', msbc: true, authOk: true, rssi: -48 },
+    { name: 'WF-1000XM5', msbc: true, authOk: true, rssi: -55 },
+    { name: 'FIIO BTR5', msbc: true, authOk: true, rssi: -60 },
+    { name: 'OLD BT EAR', msbc: false, authOk: true, rssi: -66 }
+  ];
+
+  const state = {
+    page: 'OFF', // OFF, CONNECTING, TALKING, VOLUME, MENU, SCANNING, PICK, PAIRING, CONFIRM_RESET, ERROR
+    notice: '',
+    asleep: false,
+    autoSleepSec: 15,
+    lastActivity: Date.now(),
+    menuIdx: 0,
+    talkIdx: 0, // 0: VOL A, 1: VOL B, 2: END CALL
+    volSide: 0,
+    volTimer: null,
+    volRemain: 3,
+    resetConfirm: false, // false=NO, true=YES
+    pairSlot: 0,
+    scanCandidates: [],
+    pickIdx: 0,
+    pairTarget: null,
+    pairStep: '',
+    wantCall: false,
+    timers: [],
+    peers: [
+      { bonded: true, name: 'FIIO BTR5', power: true, inRange: true, busyOther: false, msbc: true, link: 'DOWN', vol: 8 },
+      { bonded: true, name: 'AIRPODS PRO', power: true, inRange: true, busyOther: false, msbc: true, link: 'DOWN', vol: 9 }
+    ]
+  };
+
+  function log(msg, cls = '') {
+    const box = document.getElementById('logBox');
+    const now = new Date();
+    const ts = now.toTimeString().slice(0, 8);
+    const div = document.createElement('div');
+    div.className = 'log-line ' + cls;
+    div.innerHTML = `<span class="t">${ts}</span>${msg}`;
+    box.prepend(div);
+  }
+
+  function clearAllTimers() {
+    state.timers.forEach(id => clearTimeout(id));
+    state.timers = [];
+    if (state.volTimer) { clearInterval(state.volTimer); state.volTimer = null; }
+  }
+  function schedule(fn, ms) {
+    const id = setTimeout(() => {
+      state.timers = state.timers.filter(t => t !== id);
+      fn();
+    }, ms);
+    state.timers.push(id);
+    return id;
+  }
+
+  function bothBonded() { return state.peers[0].bonded && state.peers[1].bonded; }
+  function anyBonded() { return state.peers[0].bonded || state.peers[1].bonded; }
+
+  function wake(fromUser = false) {
+    state.lastActivity = Date.now();
+    if (state.asleep) {
+      state.asleep = false;
+      render();
+      if (fromUser) {
+        log('消灯中の1回目押し → 画面点灯のみ（操作は無効化）', 'warn');
+        return true; // consumed
+      }
+    }
+    return false;
+  }
+
+  function setPage(next, notice = '') {
+    clearAllTimers();
+    state.page = next;
+    state.notice = notice;
+    state.lastActivity = Date.now();
+    if (next === 'MENU') {
+      state.menuIdx = 0;
+    } else if (next === 'TALKING') {
+      state.talkIdx = 0; // Safe default: VOL A (not END CALL)
+    } else if (next === 'CONFIRM_RESET') {
+      state.resetConfirm = false; // Safe default: NO
+    }
+    render();
+  }
+
+  // === Connection Simulation ===
+  function startConnecting(reason = '') {
+    if (!bothBonded()) {
+      setPage('MENU', 'PAIR BOTH');
+      log('登録が2台未満のため MENU へ遷移', 'warn');
+      return;
+    }
+    state.wantCall = true;
+    setPage('CONNECTING', reason);
+    attemptLinks();
+  }
+
+  function attemptLinks() {
+    if (state.page !== 'CONNECTING') return;
+    let allReady = true;
+    state.peers.forEach((p, idx) => {
+      const side = idx === 0 ? 'A' : 'B';
+      if (!p.bonded) { p.link = 'EMPTY'; allReady = false; return; }
+      if (!p.power) { p.link = 'OFFLINE'; allReady = false; return; }
+      if (!p.inRange) { p.link = 'OUT RANGE'; allReady = false; return; }
+      if (p.busyOther) { p.link = 'OTHER HOST'; allReady = false; return; }
+      if (!p.msbc) { p.link = 'NO MSBC'; allReady = false; return; }
+      if (p.link !== 'MSBC OK') {
+        allReady = false;
+        if (p.link !== 'DIALING' && p.link !== 'MSBC WAIT') {
+          p.link = 'DIALING';
+          render();
+          schedule(() => {
+            if (state.page !== 'CONNECTING') return;
+            if (!p.power || !p.inRange || p.busyOther) { attemptLinks(); return; }
+            p.link = 'MSBC WAIT';
+            render();
+            schedule(() => {
+              if (state.page !== 'CONNECTING') return;
+              if (!p.power || !p.inRange || p.busyOther || !p.msbc) { attemptLinks(); return; }
+              p.link = 'MSBC OK';
+              log(`${side}(${p.name}) mSBC 準備完了 / +VGS=${p.vol} 適用`);
+              attemptLinks();
+            }, 650);
+          }, 650);
+        }
+      }
+    });
+    render();
+    if (allReady) {
+      setPage('TALKING');
+      const f = [660, 880]; f._name = 'start';
+      beep(f, 0.08, 'AB');
+      log('両側 mSBC 準備完了 → TALKING 開始（トーン通知）', 'tone');
+    } else {
+      // Retry loop if waiting for offline/busy/out-of-range peer
+      const waiting = state.peers.some(p => p.link === 'OFFLINE' || p.link === 'OUT RANGE' || p.link === 'OTHER HOST' || p.link === 'NO MSBC');
+      if (waiting) {
+        state.notice = 'RETRY SOON';
+        render();
+        schedule(() => {
+          if (state.page === 'CONNECTING') attemptLinks();
+        }, 2000);
+      }
+    }
+  }
+
+  function handlePeerDisruption(idx, cause) {
+    const p = state.peers[idx];
+    const side = idx === 0 ? 'A' : 'B';
+    p.link = cause;
+    if (state.page === 'TALKING' || state.page === 'VOLUME') {
+      log(`${side}(${p.name}) 切断 (${cause}) → 自動復帰へ`, 'warn');
+      const f = [440, 330]; f._name = 'lost';
+      beep(f, 0.1, idx === 0 ? 'B' : 'A');
+      setPage('CONNECTING', 'LINK LOST');
+      schedule(() => {
+        if (state.page === 'CONNECTING') attemptLinks();
+      }, 1400);
+    } else if (state.page === 'CONNECTING') {
+      attemptLinks();
+    } else {
+      render();
+    }
+  }
+
+  function endCallToMenu() {
+    state.wantCall = false;
+    state.peers.forEach(p => { if (p.link === 'MSBC OK') p.link = 'SLC'; });
+    const f = [520]; f._name = 'end';
+    beep(f, 0.1, 'AB');
+    log('通話停止（制御接続 SLC は維持、音声のみ切断）', 'tone');
+    setPage('MENU');
+  }
+
+  function radioOff(reason = 'RADIO OFF') {
+    state.wantCall = false;
+    state.peers.forEach(p => { if (p.bonded) p.link = 'DOWN'; });
+    log(`無線停止 (${reason})`, 'warn');
+    setPage('OFF');
+  }
+
+  // === Menu Items ===
+  function getMenuItems() {
+    const items = [];
+    if (bothBonded()) items.push({ id: 'CALL', label: 'CALL' });
+    items.push({ id: 'PAIR_A', label: 'PAIR A' });
+    items.push({ id: 'PAIR_B', label: 'PAIR B' });
+    if (anyBonded()) items.push({ id: 'RESET_ALL', label: 'RESET ALL' });
+    return items;
+  }
+
+  const TALK_ITEMS = [
+    { id: 'VOL_A', label: 'VOL A' },
+    { id: 'VOL_B', label: 'VOL B' },
+    { id: 'END_CALL', label: 'END CALL' }
+  ];
+
+  // === Volume Sub-screen ===
+  function openVolume(side) {
+    state.volSide = side;
+    state.volRemain = 3;
+    setPage('VOLUME');
+    log(`音量調整開始: ${side === 0 ? 'A' : 'B'} (${state.peers[side].name}) 現在=${state.peers[side].vol}/15`);
+    state.volTimer = setInterval(() => {
+      state.volRemain--;
+      if (state.volRemain <= 0) {
+        clearInterval(state.volTimer);
+        state.volTimer = null;
+        if (state.page === 'VOLUME') {
+          log(`音量確定 (${state.volSide === 0 ? 'A' : 'B'}=${state.peers[state.volSide].vol}/15) → TALKING へ自動復帰`);
+          setPage('TALKING');
+        }
+      } else {
+        render();
+      }
+    }, 1000);
+  }
+
+  function adjustVolume(delta) {
+    const p = state.peers[state.volSide];
+    const next = Math.max(0, Math.min(15, p.vol + delta));
+    state.volRemain = 3;
+    if (next !== p.vol) {
+      p.vol = next;
+      const f = [600 + next * 25]; f._name = 'vol';
+      beep(f, 0.04, state.volSide === 0 ? 'A' : 'B');
+      log(`+VGS=${p.vol} を ${state.volSide === 0 ? 'A' : 'B'}(${p.name}) へ送信・NVS保存`, 'tone');
+    }
+    render();
+  }
+
+  // === Pairing Flow ===
+  function startScan(slot) {
+    state.pairSlot = slot;
+    state.scanCandidates = [];
+    setPage('SCANNING');
+    log(`スロット ${slot === 0 ? 'A' : 'B'} のスキャン開始`);
+    schedule(() => {
+      if (state.page !== 'SCANNING') return;
+      state.scanCandidates = SCAN_POOL.map(x => ({ ...x }));
+      state.pickIdx = 0;
+      log(`候補 ${state.scanCandidates.length} 件を検出`);
+      setPage('PICK');
+    }, 1200);
+  }
+
+  function getPickItems() {
+    const list = state.scanCandidates.map((c, i) => ({ type: 'CAND', idx: i, cand: c }));
+    list.push({ type: 'RESCAN', label: 'RESCAN' });
+    list.push({ type: 'CANCEL', label: 'CANCEL' });
+    return list;
+  }
+
+  function startPairing(cand) {
+    state.pairTarget = cand;
+    state.pairStep = 'AUTH...';
+    setPage('PAIRING');
+    log(`SSP 認証開始: ${cand.name} → スロット ${state.pairSlot === 0 ? 'A' : 'B'}`);
+    schedule(() => {
+      if (state.page !== 'PAIRING') return;
+      state.pairStep = 'CHECK MSBC';
+      render();
+      schedule(() => {
+        if (state.page !== 'PAIRING') return;
+        if (!cand.msbc) {
+          log(`登録拒否: ${cand.name} は mSBC 非対応 (CVSD のみ)`, 'err');
+          setPage('MENU', 'NO MSBC');
+          return;
+        }
+        const p = state.peers[state.pairSlot];
+        p.bonded = true;
+        p.name = cand.name;
+        p.power = true;
+        p.inRange = true;
+        p.busyOther = false;
+        p.msbc = true;
+        p.link = 'SLC';
+        p.vol = 8;
+        const f = [780, 980]; f._name = 'pair';
+        beep(f, 0.06, state.pairSlot === 0 ? 'A' : 'B');
+        log(`スロット ${state.pairSlot === 0 ? 'A' : 'B'} に ${cand.name} を登録（初期音量 8/15）`, 'tone');
+        setPage('MENU', 'PAIRED OK');
+      }, 900);
+    }, 800);
+  }
+
+  // === Physical Buttons ===
+  function onGPIO0() {
+    if (wake(true)) return;
+    switch (state.page) {
+      case 'TALKING':
+        state.talkIdx = (state.talkIdx + 1) % TALK_ITEMS.length;
+        render();
+        break;
+      case 'VOLUME':
+        adjustVolume(-1);
+        break;
+      case 'MENU': {
+        const items = getMenuItems();
+        state.menuIdx = (state.menuIdx + 1) % items.length;
+        render();
+        break;
+      }
+      case 'PICK': {
+        const items = getPickItems();
+        state.pickIdx = (state.pickIdx + 1) % items.length;
+        render();
+        break;
+      }
+      case 'CONFIRM_RESET':
+        state.resetConfirm = !state.resetConfirm;
+        render();
+        break;
+      default:
+        break;
+    }
+  }
+
+  function onGPIO35Short() {
+    if (wake(true)) return;
+    switch (state.page) {
+      case 'OFF':
+        startConnecting();
+        break;
+      case 'CONNECTING':
+        state.wantCall = false;
+        state.peers.forEach(p => { if (p.link === 'DIALING' || p.link === 'MSBC WAIT') p.link = 'DOWN'; });
+        log('接続試行を CANCEL → MENU へ');
+        setPage('MENU');
+        break;
+      case 'TALKING': {
+        const item = TALK_ITEMS[state.talkIdx].id;
+        if (item === 'VOL_A') openVolume(0);
+        else if (item === 'VOL_B') openVolume(1);
+        else if (item === 'END_CALL') endCallToMenu();
+        break;
+      }
+      case 'VOLUME':
+        adjustVolume(+1);
+        break;
+      case 'MENU': {
+        const items = getMenuItems();
+        const chosen = items[state.menuIdx];
+        if (!chosen) break;
+        if (chosen.id === 'CALL') startConnecting();
+        else if (chosen.id === 'PAIR_A') startScan(0);
+        else if (chosen.id === 'PAIR_B') startScan(1);
+        else if (chosen.id === 'RESET_ALL') setPage('CONFIRM_RESET');
+        break;
+      }
+      case 'SCANNING':
+        log('スキャンをキャンセル');
+        setPage('MENU');
+        break;
+      case 'PICK': {
+        const items = getPickItems();
+        const chosen = items[state.pickIdx];
+        if (chosen.type === 'CAND') startPairing(chosen.cand);
+        else if (chosen.type === 'RESCAN') startScan(state.pairSlot);
+        else setPage('MENU');
+        break;
+      }
+      case 'PAIRING':
+        log('ペアリングをキャンセル');
+        setPage('MENU');
+        break;
+      case 'CONFIRM_RESET':
+        if (state.resetConfirm) {
+          state.peers.forEach(p => { p.bonded = false; p.name = 'EMPTY'; p.link = 'EMPTY'; p.vol = 8; });
+          log('全登録を初期化しました (NVS クリア)', 'warn');
+          setPage('MENU', 'CLEARED');
+        } else {
+          setPage('MENU');
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  function onGPIO35Hold() {
+    if (state.asleep) {
+      wake(true);
+      return;
+    }
+    if (state.page === 'OFF') return;
+    radioOff(state.page === 'ERROR' ? 'FORCE REBOOT' : 'HOLD35 OFF');
+  }
+
+  // === LCD 135x240 Renderer (faithful to main/panel.c: 10 rows x 11 chars) ===
+  const canvas = document.getElementById('lcd');
+  const ctx = canvas.getContext('2d');
+  let scale = 2;
+
+  function drawRow(row, text, fg, bg) {
+    const W = 135, ROW = 24, COLS = 11;
+    const s = (text || '').toUpperCase().slice(0, COLS);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, row * ROW * scale, W * scale, ROW * scale);
+    const x0 = Math.floor((W - 12 * s.length) / 2);
+    ctx.fillStyle = fg;
+    for (let i = 0; i < s.length; i++) {
+      const g = GLYPHS[s[i]] || GLYPHS[' '];
+      for (let y = 0; y < 7; y++) {
+        for (let x = 0; x < 5; x++) {
+          if (g[y] & (16 >> x)) {
+            ctx.fillRect((x0 + i * 12 + x * 2) * scale, (row * ROW + 5 + y * 2) * scale, 2 * scale, 2 * scale);
+          }
+        }
+      }
+    }
+  }
+
+  function buildRows() {
+    const pA = state.peers[0], pB = state.peers[1];
+    const nameA = pA.bonded ? `A ${pA.name}` : 'A EMPTY';
+    const nameB = pB.bonded ? `B ${pB.name}` : 'B EMPTY';
+    const isTalk = state.page === 'TALKING' || state.page === 'VOLUME';
+    const isErr = state.page === 'ERROR';
+    const accent = isErr ? C.RED : isTalk ? C.GREEN : C.AMBER;
+
+    const rows = [
+      ['INTERCOM', C.TITLE, C.BG],
+      [state.page, accent, C.BG],
+      [nameA, C.LABEL, C.BAND],
+      [pA.bonded ? pA.link : 'NOT PAIRED', C.WHITE, C.BAND],
+      [nameB, C.LABEL, C.BG],
+      [pB.bonded ? pB.link : 'NOT PAIRED', C.WHITE, C.BG],
+      [state.notice || '', C.AMBER, C.BG],
+      ['', C.BG, accent],
+      ['', C.WHITE, C.BG],
+      [state.page === 'OFF' ? '' : 'HOLD35 OFF', C.TITLE, C.BG]
+    ];
+
+    if (state.page === 'OFF') {
+      rows[1][0] = 'RADIO OFF';
+      rows[7] = ['START', C.BG, C.AMBER];
+      rows[8][0] = '35 START';
+    } else if (state.page === 'CONNECTING') {
+      rows[1][0] = state.notice || 'CONNECTING';
+      rows[6][0] = '';
+      rows[7] = ['CANCEL', C.BG, C.AMBER];
+      rows[8][0] = '35 CANCEL';
+    } else if (state.page === 'TALKING') {
+      rows[1][0] = 'TALKING';
+      rows[3][0] = `MSBC  V${String(pA.vol).padStart(2,'0')}`;
+      rows[5][0] = `MSBC  V${String(pB.vol).padStart(2,'0')}`;
+      const act = TALK_ITEMS[state.talkIdx];
+      rows[7] = [act.label, C.BG, act.id === 'END_CALL' ? C.AMBER : C.GREEN];
+      rows[8][0] = '0 NEXT 35OK';
+    } else if (state.page === 'VOLUME') {
+      const p = state.peers[state.volSide];
+      const filled = Math.round((p.vol / 15) * 9);
+      const bar = '[' + '='.repeat(filled) + '-'.repeat(9 - filled) + ']';
+      rows[1][0] = state.volSide === 0 ? 'VOL A' : 'VOL B';
+      rows[2] = [p.name, C.LABEL, C.BAND];
+      rows[3] = [`LEVEL ${String(p.vol).padStart(2,'0')}/15`, C.WHITE, C.BAND];
+      rows[4] = [bar, C.GREEN, C.BG];
+      rows[5] = [`AUTO OK ${state.volRemain}S`, C.TITLE, C.BG];
+      rows[6] = ['', C.BG, C.BG];
+      rows[7] = ['0 -    35 +', C.BG, C.GREEN];
+      rows[8][0] = 'TALKING...';
+    } else if (state.page === 'MENU') {
+      rows[1][0] = bothBonded() ? 'READY' : 'SETUP';
+      const items = getMenuItems();
+      const chosen = items[state.menuIdx] || { label: '' };
+      rows[7] = [chosen.label, C.BG, C.AMBER];
+      rows[8][0] = '0 NEXT 35OK';
+    } else if (state.page === 'SCANNING') {
+      rows[1][0] = state.pairSlot === 0 ? 'PAIR A' : 'PAIR B';
+      rows[2] = ['SCANNING...', C.WHITE, C.BAND];
+      rows[3] = ['SET PAIR', C.TITLE, C.BAND];
+      rows[4] = ['MODE ON HF', C.TITLE, C.BG];
+      rows[5] = ['', C.WHITE, C.BG];
+      rows[7] = ['CANCEL', C.BG, C.AMBER];
+      rows[8][0] = '35 CANCEL';
+    } else if (state.page === 'PICK') {
+      const items = getPickItems();
+      const cur = items[state.pickIdx];
+      rows[1][0] = state.pairSlot === 0 ? 'PICK A' : 'PICK B';
+      if (cur.type === 'CAND') {
+        rows[2] = [`FOUND ${cur.idx + 1}/${state.scanCandidates.length}`, C.LABEL, C.BAND];
+        rows[3] = [cur.cand.name, C.WHITE, C.BAND];
+        rows[4] = [`RSSI ${cur.cand.rssi}`, C.TITLE, C.BG];
+        rows[5] = [cur.cand.msbc ? 'HFP READY' : 'HFP?', C.TITLE, C.BG];
+        rows[7] = ['PAIR THIS', C.BG, C.GREEN];
+      } else {
+        rows[2] = ['OPTION', C.LABEL, C.BAND];
+        rows[3] = [cur.label, C.WHITE, C.BAND];
+        rows[4] = ['', C.TITLE, C.BG];
+        rows[5] = ['', C.TITLE, C.BG];
+        rows[7] = [cur.label, C.BG, C.AMBER];
+      }
+      rows[8][0] = '0 NEXT 35OK';
+    } else if (state.page === 'PAIRING') {
+      rows[1][0] = state.pairSlot === 0 ? 'PAIRING A' : 'PAIRING B';
+      rows[2] = [state.pairTarget ? state.pairTarget.name : '', C.LABEL, C.BAND];
+      rows[3] = [state.pairStep, C.WHITE, C.BAND];
+      rows[4] = ['WAIT...', C.TITLE, C.BG];
+      rows[5] = ['', C.WHITE, C.BG];
+      rows[7] = ['CANCEL', C.BG, C.AMBER];
+      rows[8][0] = '35 CANCEL';
+    } else if (state.page === 'CONFIRM_RESET') {
+      rows[1][0] = 'RESET ALL';
+      rows[2] = ['FORGET BOTH', C.RED, C.BAND];
+      rows[3] = ['A AND B ?', C.WHITE, C.BAND];
+      rows[4] = ['', C.TITLE, C.BG];
+      rows[5] = ['', C.WHITE, C.BG];
+      rows[7] = [state.resetConfirm ? 'YES ERASE' : 'NO CANCEL', C.BG, state.resetConfirm ? C.RED : C.AMBER];
+      rows[8][0] = '0 CHG  35OK';
+    } else if (state.page === 'ERROR') {
+      rows[1][0] = 'ERROR';
+      rows[6] = [state.notice || 'FAULT', C.RED, C.BG];
+      rows[7] = ['HOLD 35', C.BG, C.RED];
+      rows[8][0] = 'TO REBOOT';
+    }
+    return rows;
+  }
+
+  function render() {
+    // 1. LCD
+    canvas.width = 135 * scale;
+    canvas.height = 240 * scale;
+    const rows = buildRows();
+    rows.forEach((r, idx) => drawRow(idx, r[0], r[1], r[2]));
+    canvas.classList.toggle('asleep', state.asleep);
+    document.getElementById('sleepBadge').classList.toggle('show', state.asleep);
+
+    // 2. Hardware button labels
+    const r0 = document.getElementById('role0');
+    const r35 = document.getElementById('role35');
+    if (state.asleep) {
+      r0.textContent = '点灯のみ';
+      r35.textContent = '点灯のみ';
+    } else if (state.page === 'VOLUME') {
+      r0.textContent = '音量 −';
+      r35.textContent = '音量 ＋';
+    } else if (state.page === 'OFF') {
+      r0.textContent = '—';
+      r35.textContent = '無線ON / 開始';
+    } else if (state.page === 'CONNECTING' || state.page === 'SCANNING' || state.page === 'PAIRING') {
+      r0.textContent = '—';
+      r35.textContent = 'キャンセル';
+    } else {
+      r0.textContent = 'NEXT (選択)';
+      r35.textContent = 'OK (決定)';
+    }
+
+    // 3. SVG Diagram highlight
+    document.querySelectorAll('#fsm .node').forEach(n => {
+      const match = n.dataset.page === state.page;
+      n.classList.toggle('current', match);
+      n.classList.toggle('warn', match && (state.page === 'CONNECTING' || state.page === 'CONFIRM_RESET' || state.page === 'MENU'));
+      n.classList.toggle('err', match && state.page === 'ERROR');
+    });
+    document.getElementById('stateSummary').textContent =
+      `現在: ${state.page}${state.asleep ? ' (消灯中)' : ''}`;
+
+    // 4. Peer controls
+    renderPeerControls(0, 'peerBoxA');
+    renderPeerControls(1, 'peerBoxB');
+  }
+
+  function renderPeerControls(idx, elId) {
+    const p = state.peers[idx];
+    const side = idx === 0 ? 'A' : 'B';
+    const el = document.getElementById(elId);
+    const badgeCls = p.link === 'MSBC OK' ? 'ok' : (p.link === 'OFFLINE' || p.link === 'NO MSBC' || p.link === 'OUT RANGE') ? 'err' : 'warn';
+    el.innerHTML = `
+      <div class="peer-head">
+        <span class="peer-title">スロット ${side}: ${p.bonded ? p.name : '(未登録)'}</span>
+        <span class="badge ${badgeCls}">${p.link} / V${p.vol}</span>
+      </div>
+      <div class="btn-row">
+        <button class="ctrl ${p.power ? 'on' : 'danger'}" data-act="power">${p.power ? '電源: ON' : '電源: OFF'}</button>
+        <button class="ctrl ${p.inRange ? 'on' : 'danger'}" data-act="range">${p.inRange ? '電波: 圏内' : '電波: 圏外'}</button>
+        <button class="ctrl ${p.busyOther ? 'warn' : ''}" data-act="busy">${p.busyOther ? '他スマホ接続中' : '他接続なし'}</button>
+        <button class="ctrl ${p.msbc ? 'on' : 'danger'}" data-act="msbc">${p.msbc ? 'mSBC対応' : 'CVSDのみ'}</button>
+      </div>
+      <div class="btn-row">
+        <button class="ctrl" data-act="hfvdown">イヤホン側 音量−</button>
+        <button class="ctrl" data-act="hfvup">イヤホン側 音量＋</button>
+      </div>
+    `;
+    el.querySelector('[data-act="power"]').onclick = () => {
+      p.power = !p.power;
+      if (!p.power) handlePeerDisruption(idx, 'OFFLINE');
+      else { log(`${side}(${p.name}) 電源 ON`); if (state.page === 'CONNECTING') attemptLinks(); else render(); }
+    };
+    el.querySelector('[data-act="range"]').onclick = () => {
+      p.inRange = !p.inRange;
+      if (!p.inRange) handlePeerDisruption(idx, 'OUT RANGE');
+      else { log(`${side}(${p.name}) 電波圏内に復帰`); if (state.page === 'CONNECTING') attemptLinks(); else render(); }
+    };
+    el.querySelector('[data-act="busy"]').onclick = () => {
+      p.busyOther = !p.busyOther;
+      if (p.busyOther) handlePeerDisruption(idx, 'OTHER HOST');
+      else { log(`${side}(${p.name}) 他ホスト切断`); if (state.page === 'CONNECTING') attemptLinks(); else render(); }
+    };
+    el.querySelector('[data-act="msbc"]').onclick = () => {
+      p.msbc = !p.msbc;
+      if (!p.msbc) handlePeerDisruption(idx, 'NO MSBC');
+      else { log(`${side}(${p.name}) mSBC 有効化`); if (state.page === 'CONNECTING') attemptLinks(); else render(); }
+    };
+    el.querySelector('[data-act="hfvdown"]').onclick = () => {
+      if (!p.bonded) return;
+      p.vol = Math.max(0, p.vol - 1);
+      log(`イヤホン側操作 AT+VGS=${p.vol} を受信 → 本体同期`, 'tone');
+      render();
+    };
+    el.querySelector('[data-act="hfvup"]').onclick = () => {
+      if (!p.bonded) return;
+      p.vol = Math.min(15, p.vol + 1);
+      log(`イヤホン側操作 AT+VGS=${p.vol} を受信 → 本体同期`, 'tone');
+      render();
+    };
+  }
+
+  // === Button press/hold wiring ===
+  const btn0 = document.getElementById('btn0');
+  const btn35 = document.getElementById('btn35');
+  const holdBar = document.getElementById('holdBar');
+  let holdStart = 0, holdRaf = null, holdTriggered = false;
+
+  btn0.addEventListener('click', onGPIO0);
+
+  function start35() {
+    if (holdStart) return;
+    holdStart = performance.now();
+    holdTriggered = false;
+    btn35.classList.add('pressed');
+    function tick(now) {
+      const pct = Math.min(100, ((now - holdStart) / 1600) * 100);
+      holdBar.style.width = pct + '%';
+      if (pct >= 100 && !holdTriggered) {
+        holdTriggered = true;
+        onGPIO35Hold();
+        end35(true);
+        return;
+      }
+      holdRaf = requestAnimationFrame(tick);
+    }
+    holdRaf = requestAnimationFrame(tick);
+  }
+  function end35(cancelShort = false) {
+    if (!holdStart) return;
+    cancelAnimationFrame(holdRaf);
+    const wasTriggered = holdTriggered;
+    holdStart = 0;
+    holdTriggered = false;
+    holdBar.style.width = '0%';
+    btn35.classList.remove('pressed');
+    if (!cancelShort && !wasTriggered) onGPIO35Short();
+  }
+
+  btn35.addEventListener('mousedown', start35);
+  btn35.addEventListener('mouseup', () => end35(false));
+  btn35.addEventListener('mouseleave', () => end35(true));
+  btn35.addEventListener('touchstart', e => { e.preventDefault(); start35(); });
+  btn35.addEventListener('touchend', e => { e.preventDefault(); end35(false); });
+
+  window.addEventListener('keydown', e => {
+    if (e.repeat) return;
+    if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') {
+      btn0.classList.add('pressed');
+      onGPIO0();
+    } else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') {
+      start35();
+    }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') btn0.classList.remove('pressed');
+    else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') end35(false);
+  });
+
+  // === Toolbar & Quick Scenarios ===
+  document.getElementById('toggleScale').onclick = (e) => {
+    scale = scale === 2 ? 1 : 2;
+    e.target.textContent = scale === 2 ? '表示: 2x (270×480)' : '表示: 1x 実寸 (135×240)';
+    render();
+  };
+  document.getElementById('toggleSound').onclick = (e) => {
+    soundEnabled = !soundEnabled;
+    e.target.classList.toggle('active', soundEnabled);
+    e.target.textContent = `通知音: ${soundEnabled ? 'ON' : 'OFF'}`;
+  };
+  document.getElementById('toggleAutoSleep').onclick = (e) => {
+    state.autoSleepSec = state.autoSleepSec ? 0 : 15;
+    e.target.classList.toggle('active', state.autoSleepSec > 0);
+    e.target.textContent = state.autoSleepSec ? '自動消灯: 15秒' : '自動消灯: OFF';
+  };
+  document.getElementById('btnPowerOn').onclick = () => {
+    state.asleep = false;
+    state.peers.forEach(p => { if (p.bonded) p.link = 'DOWN'; });
+    log('=== 電源投入 (ESP_RST_POWERON) ===', 'tone');
+    startConnecting();
+  };
+  document.getElementById('scUnpaired').onclick = () => {
+    state.peers.forEach(p => { p.bonded = false; p.name = 'EMPTY'; p.link = 'EMPTY'; });
+    log('未登録状態に設定 → MENU から PAIR A / PAIR B を試せます', 'warn');
+    setPage('MENU', 'PAIR BOTH');
+  };
+  document.getElementById('scOneWay').onclick = () => {
+    if (state.page !== 'TALKING') {
+      log('通話中に押すと「片方向無音時のリフレッシュ手順（END CALL → CALL）」を確認できます', 'warn');
+    } else {
+      log('想定: B→A が無音。GPIO0×2 で END CALL → GPIO35 → CALL で音声のみ張り直せます', 'warn');
+    }
+  };
+  document.getElementById('scSleepNow').onclick = () => {
+    state.asleep = true;
+    log('画面を消灯しました（GPIO4=0）。次の1回目押しは点灯のみになります', 'warn');
+    render();
+  };
+  document.getElementById('scStopTime').onclick = () => {
+    log('致命エラー STOP TIME を発生（HOLD35 長押しで強制再起動）', 'err');
+    setPage('ERROR', 'STOP TIME');
+  };
+  document.getElementById('scScanSet').onclick = () => {
+    state.peers[0] = { bonded: true, name: 'FIIO BTR5', power: true, inRange: true, busyOther: false, msbc: true, link: 'DOWN', vol: 8 };
+    state.peers[1] = { bonded: true, name: 'AIRPODS PRO', power: true, inRange: true, busyOther: false, msbc: true, link: 'DOWN', vol: 9 };
+    log('デフォルトの2台登録状態へ復元しました');
+    startConnecting();
+  };
+  document.getElementById('btnClearLog').onclick = () => {
+    document.getElementById('logBox').innerHTML = '';
+  };
+
+  // Auto-sleep ticker
+  setInterval(() => {
+    if (!state.autoSleepSec || state.asleep) return;
+    if (state.page !== 'TALKING' && state.page !== 'MENU') return;
+    if (Date.now() - state.lastActivity >= state.autoSleepSec * 1000) {
+      state.asleep = true;
+      log(`無操作 ${state.autoSleepSec}秒 → 画面自動消灯（ポケット誤操作防止）`);
+      render();
+    }
+  }, 500);
+
+  // Boot sequence
+  log('シミュレーター起動: 電源投入相当で自動通話接続を開始します', 'tone');
+  startConnecting();
+})();
+</script>
+</body>
+</html>
