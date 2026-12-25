@@ -85,6 +85,7 @@ typedef int portMUX_TYPE;
 static Snapshot view;
 void panel_init(void) {}
 static uint16_t screen[240][135];
+static unsigned lcd_bytes, lcd_draws;
 static int pressed, light;
 static int gpio_get_level(int pin) { return pressed != pin; }
 static int gpio_set_level(int pin, int value) { assert(pin == 4); light = value; return 0; }
@@ -94,8 +95,11 @@ typedef int esp_lcd_panel_io_handle_t;
 #define ESP_ERROR_CHECK(expr) assert((expr) == 0)
 static int esp_lcd_panel_draw_bitmap(int device, int x0, int y0, int x1, int y1, uint16_t *data)
 {
-    assert(!device && x0 == 0 && x1 == 135 && y0 >= 0 && y1 <= 240 && y1-y0 == 24);
-    memcpy(&screen[y0][0], data, 24*135*sizeof(uint16_t));
+    assert(!device && 0 <= x0 && x0 < x1 && x1 <= 135 && 0 <= y0 && y0 < y1 && y1 <= 240);
+    ++lcd_draws;
+    lcd_bytes += (x1-x0)*(y1-y0)*sizeof *data;
+    for (int y = y0; y < y1; ++y)
+        memcpy(&screen[y][x0], data+(y-y0)*(x1-x0), (x1-x0)*sizeof *data);
     return 0;
 }
 static int esp_lcd_panel_io_tx_param(int device, int cmd, void *data, int size)
@@ -169,6 +173,29 @@ static void button_edges(void)
     pressed = -1;
     assert(!button(4500) && !button(4535));
     puts("PASS keys: startup hold, bounce, NEXT, OK, long hold without release action");
+}
+
+static void redraw(void)
+{
+    Panel p = {.page=TALKING, .action="VOL A", .name={"ALPHA", "BETA"}, .volume={8, 8}};
+    display(&p);
+    assert(lcd_bytes == sizeof screen);
+    lcd_bytes = lcd_draws = 0;
+    display(&p);
+    assert(!lcd_bytes && !lcd_draws);
+    p.action = "VOL B";
+    display(&p);
+    row(7, "VOL B");
+    assert(lcd_draws == 1 && lcd_bytes == 10*14*2);
+    p.action = "END CALL";
+    display(&p);
+    row(7, "END CALL");
+    p.action = "VOL A";
+    display(&p);
+    row(7, "VOL A");
+    strcpy(p.name[0], "NEW");
+    display(&p);
+    row(2, "A NEW");
 }
 
 
@@ -781,6 +808,7 @@ static void wired(void)
 int main(void)
 {
     button_edges();
+    redraw();
     automatic_call();
     volume_and_stop();
     recovery();
@@ -792,4 +820,5 @@ int main(void)
     wired();
 #endif
     assert(!lock);
+    return 0;
 }

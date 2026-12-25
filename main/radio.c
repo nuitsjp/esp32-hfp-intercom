@@ -117,12 +117,15 @@ static void discovered(const esp_bt_gap_cb_param_t *p)
 static void gap(esp_bt_gap_cb_event_t event, esp_bt_gap_cb_param_t *p)
 {
     switch (event) {
+#ifdef CONFIG_INTERCOM_PROBE
+    // Only EV 7 consumes these. Control and audio use the HFP events below.
     case ESP_BT_GAP_ACL_CONN_CMPL_STAT_EVT:
         post(ACL_UP, p->acl_conn_cmpl_stat.bda, p->acl_conn_cmpl_stat.stat, 0);
         break;
     case ESP_BT_GAP_ACL_DISCONN_CMPL_STAT_EVT:
         post(ACL_DOWN, p->acl_disconn_cmpl_stat.bda, p->acl_disconn_cmpl_stat.reason, 0);
         break;
+#endif
     case ESP_BT_GAP_PIN_REQ_EVT: {
         esp_bt_pin_code_t unused = {0};
         esp_bt_gap_pin_reply(p->pin_req.bda, false, 0, unused);

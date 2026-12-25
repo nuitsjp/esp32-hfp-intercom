@@ -18,13 +18,28 @@ static bool body_prefix(const uint8_t *b)
 bool valid_body(const uint8_t *b)
 {
     if (!body_prefix(b)) return false;
-    uint8_t crc = 0x0f;
-    for (int i = 1; i < 8; ++i) {
-        if (i == 3) continue;
-        crc ^= b[i];
-        for (int bit = 0; bit < 8; ++bit)
-            crc = (uint8_t)((crc << 1) ^ (crc & 128 ? 0x1d : 0));
-    }
+    // Polynomial 0x1d, eight bits per step. The two verified zero bytes
+    // advance the initial 0x0f to 0xa3. Byte 3 is the transmitted CRC.
+    static const uint8_t step[256] = {
+        0x00,0x1d,0x3a,0x27,0x74,0x69,0x4e,0x53,0xe8,0xf5,0xd2,0xcf,0x9c,0x81,0xa6,0xbb,
+        0xcd,0xd0,0xf7,0xea,0xb9,0xa4,0x83,0x9e,0x25,0x38,0x1f,0x02,0x51,0x4c,0x6b,0x76,
+        0x87,0x9a,0xbd,0xa0,0xf3,0xee,0xc9,0xd4,0x6f,0x72,0x55,0x48,0x1b,0x06,0x21,0x3c,
+        0x4a,0x57,0x70,0x6d,0x3e,0x23,0x04,0x19,0xa2,0xbf,0x98,0x85,0xd6,0xcb,0xec,0xf1,
+        0x13,0x0e,0x29,0x34,0x67,0x7a,0x5d,0x40,0xfb,0xe6,0xc1,0xdc,0x8f,0x92,0xb5,0xa8,
+        0xde,0xc3,0xe4,0xf9,0xaa,0xb7,0x90,0x8d,0x36,0x2b,0x0c,0x11,0x42,0x5f,0x78,0x65,
+        0x94,0x89,0xae,0xb3,0xe0,0xfd,0xda,0xc7,0x7c,0x61,0x46,0x5b,0x08,0x15,0x32,0x2f,
+        0x59,0x44,0x63,0x7e,0x2d,0x30,0x17,0x0a,0xb1,0xac,0x8b,0x96,0xc5,0xd8,0xff,0xe2,
+        0x26,0x3b,0x1c,0x01,0x52,0x4f,0x68,0x75,0xce,0xd3,0xf4,0xe9,0xba,0xa7,0x80,0x9d,
+        0xeb,0xf6,0xd1,0xcc,0x9f,0x82,0xa5,0xb8,0x03,0x1e,0x39,0x24,0x77,0x6a,0x4d,0x50,
+        0xa1,0xbc,0x9b,0x86,0xd5,0xc8,0xef,0xf2,0x49,0x54,0x73,0x6e,0x3d,0x20,0x07,0x1a,
+        0x6c,0x71,0x56,0x4b,0x18,0x05,0x22,0x3f,0x84,0x99,0xbe,0xa3,0xf0,0xed,0xca,0xd7,
+        0x35,0x28,0x0f,0x12,0x41,0x5c,0x7b,0x66,0xdd,0xc0,0xe7,0xfa,0xa9,0xb4,0x93,0x8e,
+        0xf8,0xe5,0xc2,0xdf,0x8c,0x91,0xb6,0xab,0x10,0x0d,0x2a,0x37,0x64,0x79,0x5e,0x43,
+        0xb2,0xaf,0x88,0x95,0xc6,0xdb,0xfc,0xe1,0x5a,0x47,0x60,0x7d,0x2e,0x33,0x14,0x09,
+        0x7f,0x62,0x45,0x58,0x0b,0x16,0x31,0x2c,0x97,0x8a,0xad,0xb0,0xe3,0xfe,0xd9,0xc4,
+    };
+    uint8_t crc = 0xa3;
+    for (int i = 4; i < 8; ++i) crc = step[crc ^ b[i]];
     return b[3] == crc;
 }
 
@@ -79,9 +94,9 @@ static void flush(Relay *r)
         s->tone = NULL;
         s->remaining = 0;
         s->before_gate = s->c.tx;
-        s->ack = s->good = s->second = s->tx_second = s->sending = s->forwarded = false;
+        s->ack = s->good = s->second = s->tx_second = s->forwarded = false;
         memset(s->q, 0, sizeof s->q);
-        memset(s->wire, 0, FRAME);
+        memset(s->tail, 0, HALF);
         memset(s->split, 0, HALF);
     }
 }
@@ -144,7 +159,7 @@ static void pop(Stream *s)
     --s->used;
 }
 
-static void enqueue(Stream *s, const uint8_t *body, uint32_t now)
+static void enqueue(Stream *s, const uint8_t *body, const uint8_t *tail, uint32_t now)
 {
     if (s->used == DEPTH) {
         pop(s);
@@ -152,25 +167,27 @@ static void enqueue(Stream *s, const uint8_t *body, uint32_t now)
     }
     Frame *f = &s->q[(s->head + s->used++) % DEPTH];
     f->at = now;
-    memcpy(f->body, body, BODY);
+    if (tail) {
+        memcpy(f->body, body, HALF-2);
+        memcpy(f->body + HALF-2, tail, HALF-1);
+    } else memcpy(f->body, body, BODY);
 }
 
-static void playout(Stream *dst, Stream *src, bool live, uint32_t now)
+static void playout(Stream *dst, Stream *src, bool live, uint32_t now, uint8_t *out)
 {
     while (src->used && now - src->q[src->head].at >= AGE_MS) {
         pop(src);
         ++src->c.drop;
     }
-    dst->wire[0] = 1;
-    dst->wire[1] = header(dst->seq++);
-    dst->wire[FRAME - 1] = 0;
+    out[0] = 1;
+    out[1] = header(dst->seq++);
+    const uint8_t *body;
     dst->forwarded = live && src->used && !dst->remaining;
     if (dst->forwarded) {
         Frame *f = &src->q[src->head];
         uint32_t age = now - f->at;
         if (age > dst->c.max_age) dst->c.max_age = age;
-        memcpy(dst->wire + 2, f->body, BODY);
-        pop(src);
+        body = f->body;
     } else {
         if (live) ++dst->c.empty;
         if (dst->remaining) {
@@ -180,13 +197,24 @@ static void playout(Stream *dst, Stream *src, bool live, uint32_t now)
                 pop(src);
                 ++src->c.drop;
             }
-            memcpy(dst->wire + 2, *dst->tone++, BODY);
+            body = *dst->tone++;
             --dst->remaining;
         } else {
-            memcpy(dst->wire + 2, silence, BODY);
+            body = silence;
         }
     }
-    dst->sending = true;
+    if (dst->c.size == FRAME) {
+        memcpy(out + 2, body, BODY);
+        out[FRAME-1] = 0;
+    } else {
+        memcpy(out + 2, body, HALF-2);
+        memcpy(dst->tail, body + HALF-2, HALF-1);
+        dst->tail[HALF-1] = 0;
+    }
+#ifdef CONFIG_INTERCOM_PROBE
+    dst->high_scale = (scale_bits(body) & 0x88) != 0;
+#endif
+    if (dst->forwarded) pop(src);
 }
 
 static void damaged(Stream *s, uint32_t now)
@@ -229,15 +257,18 @@ int relay_packet(Relay *r, int side, uint16_t handle, int role, unsigned size,
         tail = false;
     }
     bool tx_tail = size == HALF && s->tx_second;
-    if (!tx_tail) {
-        playout(s, peer, r->live, now);
+    if (tx_tail) {
+        memcpy(out, s->tail, HALF);
+    } else {
+        playout(s, peer, r->live, now, out);
 #ifdef CONFIG_INTERCOM_PROBE
         // Verify the opposite stream's oldest undelivered test body at the wire boundary.
         if (r->test_path) {
             unsigned ordinal = peer->c.valid - peer->used;
             const uint8_t *want = s->forwarded ?
                 vectors[16 * (1-side) + ((r->epoch + ordinal) % 16)] : silence;
-            if (memcmp(s->wire + 2, want, BODY)) {
+            if (size == FRAME ? memcmp(out + 2, want, BODY) :
+                memcmp(out + 2, want, HALF-2) || memcmp(s->tail, want + HALF-2, HALF-1)) {
                 r->mismatch = true;
                 relay_close(r, side);
                 return 0;
@@ -245,7 +276,6 @@ int relay_packet(Relay *r, int side, uint16_t handle, int role, unsigned size,
         }
 #endif
     }
-    memcpy(out, s->wire + (tx_tail ? HALF : 0), size);
     s->tx_second = size == HALF && !tx_tail;
     if (!tail) {
         s->eligible = r->live;
@@ -259,13 +289,9 @@ int relay_packet(Relay *r, int side, uint16_t handle, int role, unsigned size,
             return size;
         }
     }
-    uint8_t frame[FRAME];
-    if (tail && !bad && !s->damaged) {
-        memcpy(frame, s->split, HALF);
-        memcpy(frame + HALF, packet, HALF);
-        packet = frame;
-    }
-    if (bad || s->damaged || !valid_body(packet + 2)) {
+    // All CRC-protected bytes fit in the first half. Join only when enqueuing.
+    const uint8_t *first = tail ? s->split : packet;
+    if (bad || s->damaged || !valid_body(first + 2)) {
 #ifdef CONFIG_INTERCOM_PROBE
         if (size == FRAME && !bad) diagnose_frame(&s->c, packet);
 #endif
@@ -277,17 +303,20 @@ int relay_packet(Relay *r, int side, uint16_t handle, int role, unsigned size,
         s->good = true;
         s->last_good = now;
         if (r->live && s->eligible) {
-            const uint8_t *body = packet + 2;
+            const uint8_t *body = first + 2;
+            const uint8_t *rest = tail ? packet : NULL;
 #ifdef CONFIG_INTERCOM_PROBE
             if (!r->test_path) {
                 unsigned bits = scale_bits(body);
                 if (!bits) ++s->c.rx_scale_zero;
                 if (bits & 0x88) ++s->c.rx_scale_high;
+            } else {
+                // Replace only validated test inputs. No microphone data enters the test pipe.
+                body = vectors[16 * side + ((r->epoch + s->c.valid) % 16)];
+                rest = NULL;
             }
-            // Replace only validated test inputs. No microphone data enters the test pipe.
-            if (r->test_path) body = vectors[16 * side + ((r->epoch + s->c.valid) % 16)];
 #endif
-            enqueue(s, body, now);
+            enqueue(s, body, rest, now);
         }
     }
     if (r->bridge && s->good && peer->good && s->ack && peer->ack)
@@ -302,15 +331,15 @@ void relay_sent(Relay *r, uint16_t handle, bool accepted)
         if (!s->up || s->handle != handle) continue;
         if (accepted) {
             ++s->c.tx;
-            if (s->sending && s->forwarded && !s->tx_second) {
+            if (s->forwarded && !s->tx_second) {
                 ++s->c.relay;
 #ifdef CONFIG_INTERCOM_PROBE
-                if (!r->test_path && (scale_bits(s->wire + 2) & 0x88)) ++s->c.tx_scale_high;
+                if (!r->test_path && s->high_scale) ++s->c.tx_scale_high;
 #endif
             }
         } else {
             ++s->c.fail;
-            s->sending = s->tx_second = false;
+            s->forwarded = s->tx_second = false;
         }
         // playout consumed the frame at its first byte. The stop path must
         // wait until the transport has also submitted the final 30-byte tail.

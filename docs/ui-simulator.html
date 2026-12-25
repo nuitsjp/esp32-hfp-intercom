@@ -1066,6 +1066,9 @@
   const canvas = document.getElementById('lcd');
   const ctx = canvas.getContext('2d');
   let scale = 2;
+  let lastRows = [];
+  let lastPage, lastAsleep;
+  const peerViews = [];
 
   function drawRow(row, text, fg, bg) {
     const W = 135, ROW = 24, COLS = 11;
@@ -1194,10 +1197,22 @@
 
   function render() {
     // 1. LCD
-    canvas.width = 135 * scale;
-    canvas.height = 240 * scale;
+    if (canvas.width !== 135 * scale || canvas.height !== 240 * scale) {
+      canvas.width = 135 * scale;
+      canvas.height = 240 * scale;
+      lastRows = [];
+    }
     const rows = buildRows();
-    rows.forEach((r, idx) => drawRow(idx, r[0], r[1], r[2]));
+    rows.forEach(([text, fg, bg], idx) => {
+      const old = lastRows[idx];
+      if (!old || old[0] !== text || old[1] !== fg || old[2] !== bg) drawRow(idx, text, fg, bg);
+    });
+    lastRows = rows;
+    renderPeerControls(0, 'peerBoxA');
+    renderPeerControls(1, 'peerBoxB');
+    if (lastPage === state.page && lastAsleep === state.asleep) return;
+    lastPage = state.page;
+    lastAsleep = state.asleep;
     canvas.classList.toggle('asleep', state.asleep);
     document.getElementById('sleepBadge').classList.toggle('show', state.asleep);
 
@@ -1231,13 +1246,14 @@
     document.getElementById('stateSummary').textContent =
       `現在: ${state.page}${state.asleep ? ' (消灯中)' : ''}`;
 
-    // 4. Peer controls
-    renderPeerControls(0, 'peerBoxA');
-    renderPeerControls(1, 'peerBoxB');
   }
 
   function renderPeerControls(idx, elId) {
     const p = state.peers[idx];
+    // The handlers capture p. Restoring the defaults replaces the peer objects.
+    const values = JSON.stringify(p);
+    if (peerViews[idx]?.peer === p && peerViews[idx].values === values) return;
+    peerViews[idx] = {peer: p, values};
     const side = idx === 0 ? 'A' : 'B';
     const el = document.getElementById(elId);
     const badgeCls = p.link === 'MSBC OK' ? 'ok' : (p.link === 'OFFLINE' || p.link === 'NO MSBC' || p.link === 'OUT RANGE') ? 'err' : 'warn';

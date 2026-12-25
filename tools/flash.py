@@ -1,10 +1,11 @@
 """Wired, application-only update for the surveyed 4 MiB unit. ESP-IDF shell."""
 import argparse
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -46,19 +47,27 @@ def protected_image(build, variant):
           and config.get("BTDM_CTRL_BR_EDR_MAX_SYNC_CONN") == 2, "Configuration mismatch")
     data = (build / "intercom.bin").read_bytes()
     check(0 < len(data) <= 0x200000, "Application does not fit")
-    check(data[-32:] == sha256(data[:-32]).digest(), "Corrupt application")
+    check(data[-32:] == sha256(memoryview(data)[:-32]).digest(), "Corrupt application")
     # ESP-IDF components/esptool_py/project_include.cmake sets the app ELF digest offset.
     with (build / "intercom.elf").open("rb") as f:
-        check(data[0xb0:0xd0] == sha256(f.read()).digest(), "Application/ELF mismatch")
+        check(data[0xb0:0xd0] == file_digest(f, "sha256").digest(), "Application/ELF mismatch")
         f.seek(0)
-        symbols = ELFFile(f).get_section_by_name(".symtab")
-        check(symbols and symbols.get_symbol_by_name("esp_hf_ag_audio_connect")
-              and symbols.get_symbol_by_name("ic_pair_allowed")
-              and symbols.get_symbol_by_name("esp_bt_gap_remove_bond_device")
-              and symbols.get_symbol_by_name("esp_bt_gap_start_discovery")
-              and symbols.get_symbol_by_name("esp_hf_ag_volume_control")
-              and symbols.get_symbol_by_name(f"ic_build_{variant}"),
-              "Not the protected application")
+        elf = ELFFile(f)
+        symbols = elf.get_section_by_name(".symtab")
+        # ESP32 Elf32_Sym: st_name at byte 0, st_shndx at byte 14.
+        # Scan only those fields instead of indexing every symbol in Python.
+        entry = struct.Struct("<I10xH")
+        check(elf.elfclass == 32 and elf.little_endian and symbols
+              and symbols["sh_type"] == "SHT_SYMTAB" and symbols["sh_entsize"] == entry.size,
+              "Unexpected ELF symbol table")
+        names = symbols.stringtable.data()
+        required_names = {b"esp_hf_ag_audio_connect", b"ic_pair_allowed",
+                          b"esp_bt_gap_remove_bond_device", b"esp_bt_gap_start_discovery",
+                          b"esp_hf_ag_volume_control", f"ic_build_{variant}".encode()}
+        for offset, section in entry.iter_unpack(symbols.data()):
+            if section and names.startswith((b"esp_", b"ic_"), offset):
+                required_names.discard(names[offset:names.index(b"\0", offset)])
+        check(not required_names, "Not the protected application")
     return data
 
 

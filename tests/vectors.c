@@ -54,8 +54,16 @@ static void decode_zero(const unsigned char *p)
 
 // PC only. These nonzero test frames are never put in vectors.h or sent to a radio.
 enum { BLOCK = 8000, STEPS = 3 * BLOCK, PERIOD = 80 };
-static uint8_t source[2][STEPS][BODY], received[2][STEPS][BODY];
+// Keep two transition frames, then one full period (2 * 120 samples).
+// The SDK encoder has shared filter state, so encode one side at a time.
+static uint8_t source[2][3][4][BODY];
 static double wave[2][PERIOD], quadrature[2][PERIOD];
+
+static uint8_t *tone_body(int side, int n)
+{
+    int pos = n % BLOCK;
+    return source[side][n / BLOCK][pos < 2 ? pos : 2 + pos % 2];
+}
 
 static void encode_tone(int side)
 {
@@ -72,7 +80,8 @@ static void encode_tone(int side)
             enc.as16PcmBuffer[j] = active ? (int)(6000 * wave[side][(120*n+j) % PERIOD]) : 0;
         SBC_Encoder(&enc);
         assert(enc.u16PacketLength == BODY && valid_body(buf));
-        memcpy(source[side][n], buf, BODY);
+        if (n % BLOCK < 4) memcpy(tone_body(side, n), buf, BODY);
+        else assert(!memcmp(tone_body(side, n), buf, BODY));
     }
 }
 
@@ -97,8 +106,8 @@ static void check_output(int side)
         for (int n = 0; n < BLOCK; ++n) {
             int pos = segment*BLOCK + n;
             OI_INT16 pcm[120];
-            assert(!memcmp(received[side][pos], source[1-side][pos], BODY));
-            decode(received[side][pos], pcm);
+            // The relay output was compared byte-for-byte before reusing out.
+            decode(tone_body(1-side, pos), pcm);
             if (n < 8) continue;  // Skip 60 ms of filter settling for the level check only.
             for (int j = 0; j < 120; ++j) {
                 int t = (120*n+j) % PERIOD;
@@ -135,14 +144,14 @@ static void test_tones(void)
     }
     assert(r.live);
     for (int n = 0; n < STEPS; ++n) {
-        clock_packet(&r, 1, tick++, source[1][n], out);
-        if (n) memcpy(received[1][n-1], out+2, BODY);
+        clock_packet(&r, 1, tick++, tone_body(1, n), out);
+        if (n) assert(!memcmp(out+2, tone_body(0, n-1), BODY));
         else assert(!memcmp(out+2, silence, BODY));
-        clock_packet(&r, 0, tick++, source[0][n], out);
-        memcpy(received[0][n], out+2, BODY);
+        clock_packet(&r, 0, tick++, tone_body(0, n), out);
+        assert(!memcmp(out+2, tone_body(1, n), BODY));
     }
     clock_packet(&r, 1, tick, silence, out);
-    memcpy(received[1][STEPS-1], out+2, BODY);
+    assert(!memcmp(out+2, tone_body(0, STEPS-1), BODY));
     for (int i = 0; i < 2; ++i) {
         const Counts *c = &r.side[i].c;
         assert(r.live && c->relay == STEPS && !c->bad && !c->drop && !c->fail);
