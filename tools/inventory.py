@@ -16,11 +16,19 @@ SBC = IDF / "components/bt/host/bluedroid/external/sbc"
 
 def contributors(build):
     # Exclude discarded inputs, zero-length and debug sections. Include RAM and RTC.
-    text = (build / "intercom.map").read_text(encoding="utf8")
-    mapped = text.split("Linker script and memory map\n", 1)[1].split("Cross Reference Table")[0]
-    records = re.findall(r"\s(0x[\da-f]+)\s+(0x[\da-f]+)\s+([^\s()]+\.a)\(([^\s()]+)\)", mapped)
-    members = {(lib, obj) for addr, size, lib, obj in records
-               if int(size, 16) and 0x30000000 <= int(addr, 16) < 0x60000000}
+    member = re.compile(r"\s(0x[\da-f]+)\s+(0x[\da-f]+)\s+([^\s()]+\.a)\(([^\s()]+)\)")
+    members = set()
+    with (build / "intercom.map").open(encoding="utf8") as lines:
+        for line in lines:
+            if line.strip() == "Linker script and memory map":
+                break
+        for line in lines:
+            if line.startswith("Cross Reference Table"):
+                break
+            if ".a(" in line and (match := member.search(line)):
+                addr, size, lib, obj = match.groups()
+                if int(size, 16) and 0x30000000 <= int(addr, 16) < 0x60000000:
+                    members.add((lib, obj))
     if not members:
         raise SystemExit("Unrecognized map")
     commands = collections.defaultdict(list)
@@ -28,12 +36,7 @@ def contributors(build):
         obj = Path(c["output"])
         if obj.parts[0] == "esp-idf":
             commands[(obj.parts[1], obj.name)].append((obj.as_posix(), Path(c["file"])))
-    deps = collections.defaultdict(set)
-    for line in subprocess.check_output(["ninja", "-C", build, "-t", "deps"], encoding="utf8").splitlines():
-        if ": #deps " in line:
-            target = line.split(": #deps ", 1)[0]
-        elif line.startswith("    "):
-            deps[target].add(line.strip())
+    sources = {}
     for lib, obj in members:
         if not lib.startswith("esp-idf/"):
             yield Path(lib).resolve(), "archive"
@@ -43,11 +46,28 @@ def contributors(build):
             raise SystemExit(f"No compiler input for {lib}({obj})")
         for target, path in candidates:
             yield path, "source" if len(candidates) == 1 else "same-name"
-            if not deps[target]:
-                raise SystemExit(f"No include data for {target}")
-            for name in deps[target]:
-                if name.endswith((".h", ".hpp", ".inc", ".inl")) or name != path.as_posix():
-                    yield Path(name), "include"
+            sources[target] = path.as_posix()
+    # Only linked objects matter. A common header is one input per build.
+    missing = set(sources)
+    includes = set()
+    with subprocess.Popen(["ninja", "-C", build, "-t", "deps"], stdout=subprocess.PIPE,
+                          encoding="utf8") as proc:
+        source = None
+        for line in proc.stdout:
+            if ": #deps " in line:
+                target = line.split(": #deps ", 1)[0]
+                source = sources.get(target)
+            elif source and line.startswith("    "):
+                missing.discard(target)
+                name = line.strip()
+                if name != source or name.endswith((".h", ".hpp", ".inc", ".inl")):
+                    includes.add(name)
+        if proc.wait():
+            raise SystemExit("Cannot read Ninja dependencies")
+    if missing:
+        raise SystemExit(f"No include data for {min(missing)}")
+    for name in includes:
+        yield Path(name), "include"
     print(build.name, len(members), "nonempty archive members,",
           len({lib for lib, _ in members}), "libraries")
 

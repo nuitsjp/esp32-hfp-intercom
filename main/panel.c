@@ -11,7 +11,7 @@
 enum { W = 135, ROW = 24, COLS = 11 };
 static esp_lcd_panel_handle_t lcd;
 static esp_lcd_panel_io_handle_t io;
-static DMA_ATTR uint16_t pixels[W*ROW];
+static DMA_ATTR uint16_t pixels[22*14];
 
 // Hand-drawn 5x7 glyphs, most significant pixel on the left.
 static const uint8_t alphabet[][7] = {
@@ -80,24 +80,67 @@ static void line(int row, const char *s, uint16_t fg, uint16_t bg)
 {
     static char last[10][COLS + 1];
     static uint16_t ink[10], paper[10];
-    if (ink[row] == fg && paper[row] == bg && !strcmp(last[row], s)) return;
-    snprintf(last[row], sizeof last[row], "%.*s", COLS, s);
+    int len = strlen(s), old = strlen(last[row]);
+    if (len > COLS) len = COLS;
+    int origin = (W - 12*len) / 2;
+    int left = 0, right = W, top = 0, height = ROW;
+    if (paper[row] == bg) {
+        // With unchanged paper only the centered glyph area can differ.
+        top = 5;
+        height = 14;
+        int widest = len > old ? len : old;
+        left = (W - 12*widest) / 2;
+        right = left + 12*widest - 2;
+        if (len == old && ink[row] == fg) {
+            int i = 0;
+            while (i < len && s[i] == last[row][i]) ++i;
+            if (i == len) return;
+            left += i*12;
+            while (s[old-1] == last[row][old-1]) { --old; right -= 12; }
+        }
+    }
+    memcpy(last[row], s, len);
+    last[row][len] = 0;
     ink[row] = fg;
     paper[row] = bg;
-    for (int i = 0; i < W*ROW; i++) pixels[i] = __builtin_bswap16(bg);
-    int x0 = (W - 12 * strlen(last[row])) / 2;
-    for (int i = 0; last[row][i]; ++i) {
-        char c = last[row][i];
+
+    const uint8_t *glyph[COLS];
+    for (int i = 0; i < len; ++i) {
         static const char glyphs[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -+/:.?=[]";
-        const char *g = strchr(glyphs, c);
-        int k = g ? (int)(g - glyphs) : 36;
-        for (int y = 0; y < 14; y++)
-            for (int x = 0; x < 10; x++)
-                if (alphabet[k][y/2] & (16 >> (x/2)))
-                    pixels[(5+y)*W+x0+i*12+x] = __builtin_bswap16(fg);
+        const char *g = strchr(glyphs, s[i]);
+        glyph[i] = alphabet[g ? g-glyphs : 36];
     }
-    ESP_ERROR_CHECK(esp_lcd_panel_draw_bitmap(lcd, 0, row*ROW, W, (row+1)*ROW, pixels));
-    ESP_ERROR_CHECK(esp_lcd_panel_io_tx_param(io, -1, NULL, 0));
+    uint16_t pen = __builtin_bswap16(fg), paper_color = __builtin_bswap16(bg);
+    // One tile holds two adjacent glyphs or a full-height strip on a color change.
+    for (int x = left; x < right; ) {
+        // Glyphs start at odd x. End tiles at odd x too, never split a 2x2 dot.
+        int width = x == 0 ? 11 : height == ROW ? 12 : 22;
+        if (width > right-x) width = right-x;
+        for (int j = 0; j < width*height; ++j) pixels[j] = paper_color;
+        for (int i = 0; i < len; ++i) {
+            int dx = origin + 12*i - x;
+            if (dx+10 <= 0 || dx >= width) continue;
+            for (int j = 0; j < 10; j += 2) {
+                if (dx+j < 0 || dx+j >= width) continue;
+                int k = (5-top)*width + dx+j;
+                int mask = 16 >> (j/2);
+                for (int y = 0; y < 7; ++y, k += 2*width) {
+                    uint16_t color = (glyph[i][y] & mask) ? pen : paper_color;
+                    pixels[k] = pixels[k+1] = pixels[k+width] = pixels[k+width+1] = color;
+                }
+            }
+        }
+        int y = row*ROW + top;
+        ESP_ERROR_CHECK(esp_lcd_panel_draw_bitmap(lcd, x, y, x+width, y+height, pixels));
+        ESP_ERROR_CHECK(esp_lcd_panel_io_tx_param(io, -1, NULL, 0));
+        x += width;
+    }
+}
+
+static void volume_digits(char *digits, unsigned level)
+{
+    digits[0] = '0' + level / 10;
+    digits[1] = '0' + level % 10;
 }
 
 void display(const Panel *p)
@@ -108,12 +151,13 @@ void display(const Panel *p)
     const char *msg = p->notice ? p->notice : "";
     uint16_t accent = AMBER, button_color = AMBER;
     uint16_t ink[] = {LABEL, WHITE, LABEL, WHITE};
-    char names[2][COLS+1], tmp[2][20], bar[COLS+1] = "[---------]";
+    char names[2][COLS+1] = {"A ", "B "}, tmp[2][20], bar[COLS+1] = "[---------]";
     const char *rows[4];
     for (int i = 0; i < 2; ++i) {
-        snprintf(names[i], sizeof names[i], "%c %.9s", 'A'+i, p->name[i] ? p->name[i] : "EMPTY");
+        if (p->name[i][0]) memcpy(names[i]+2, p->name[i], COLS-2);
+        else strcpy(names[i]+2, "EMPTY");
         rows[2*i] = names[i];
-        rows[2*i+1] = p->name[i] ? p->status[i] : "NOT PAIRED";
+        rows[2*i+1] = p->name[i][0] ? p->status[i] : "NOT PAIRED";
     }
     switch (p->page) {
     case OFF:
@@ -128,7 +172,8 @@ void display(const Panel *p)
         accent = GREEN;
         if (strcmp(action, "END CALL")) button_color = GREEN;
         for (int i = 0; i < 2; ++i) {
-            snprintf(tmp[i], sizeof tmp[i], "MSBC  V%02u", p->volume[i]);
+            strcpy(tmp[i], "MSBC  V00");
+            volume_digits(tmp[i]+7, p->volume[i]);
             rows[2*i+1] = tmp[i];
         }
         break;
@@ -137,17 +182,19 @@ void display(const Panel *p)
         title = p->slot ? "VOL B" : "VOL A";
         accent = button_color = GREEN;
         rows[0] = p->name[p->slot];
-        snprintf(tmp[0], sizeof tmp[0], "LEVEL %02u/15", v);
+        strcpy(tmp[0], "LEVEL 00/15");
+        volume_digits(tmp[0]+6, v);
         rows[1] = tmp[0];
         memset(bar + 1, '=', (v * 9 + 7) / 15);
         rows[2] = bar; ink[2] = GREEN;
-        snprintf(tmp[1], sizeof tmp[1], "AUTO OK %uS", p->seconds);
+        strcpy(tmp[1], "AUTO OK 0S");
+        tmp[1][8] += p->seconds;
         rows[3] = tmp[1]; ink[3] = TITLE;
         action = "0 -    35 +"; keys = "TALKING...";
         break;
     }
     case MENU:
-        title = p->name[0] && p->name[1] ? "READY" : "SETUP";
+        title = p->name[0][0] && p->name[1][0] ? "READY" : "SETUP";
         if (p->checking) { title = "TEST ONLY"; keys = "35 END"; }
         break;
     case SCANNING:

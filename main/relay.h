@@ -28,14 +28,15 @@ typedef struct {
 typedef struct {
     Counts c;
     uint16_t handle;
-    bool up, good, ack, second, tx_second, damaged, eligible, sending, forwarded;
-    uint8_t wire[FRAME], split[HALF], seq;
+    bool up, good, ack, second, tx_second, damaged, eligible, forwarded, abnormal;
+#ifdef CONFIG_INTERCOM_PROBE
+    bool high_scale;
+#endif
+    uint8_t tail[HALF], split[HALF], seq, head, used;
     Frame q[DEPTH];
-    unsigned head, used;
     const uint8_t (*tone)[BODY];
     unsigned remaining;
     uint32_t last_rx, last_done, last_good, before_gate, bad_since;
-    bool abnormal;
 } Stream;
 
 typedef struct {

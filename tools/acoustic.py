@@ -2,11 +2,13 @@
 import argparse
 from array import array
 import cmath
-from itertools import groupby
+from itertools import batched, groupby
 import math
 from pathlib import Path
 import random
+import re
 import statistics
+import struct
 import wave
 
 RATE = 16000
@@ -19,54 +21,74 @@ LENGTH = LEAD*2 + COUNT*WINDOW
 FREQUENCY = (800, 1400)
 
 
-def pattern(side):
+def levels(side, length=LENGTH):
     rng = random.Random(20261214 + side)
-    return [level for _ in range(LENGTH//2) for level in [rng.choice((1200, 3600))]*2]
+    return (rng.choice((1200, 3600)) for _ in range(length//2))
+
+
+def pattern(side, length=LENGTH):
+    return [value for level in levels(side, length) for value in (level, level)]
 
 
 def stimulus():
-    levels = [pattern(i) for i in (0, 1)]
     chunks = {}
     for a in (1200, 3600):
         for b in (1200, 3600):
             chunks[a, b] = array("h", (
                 round(level * math.sin(math.tau * freq * t / RATE))
-                for t in range(BIN) for freq, level in zip(FREQUENCY, (a, b)))).tobytes()
-    return b"".join(chunks[a, b] for a, b in zip(*levels))
+                for t in range(BIN) for freq, level in zip(FREQUENCY, (a, b)))).tobytes()*2
+    for block in batched(zip(levels(0), levels(1)), 128):
+        yield b"".join(chunks[key] for key in block)
 
 
-def write_wave(path, data):
+def write_wave(path, blocks):
     with path.open("xb") as f, wave.open(f, "wb") as w:
         w.setparams((2, 2, RATE, 0, "NONE", ""))
-        w.writeframes(data)
+        for block in blocks:
+            w.writeframesraw(block)
 
 
 def envelopes(path, side):
     # Synchronous recording, left at the transmitting microphone, right at the far earphone.
+    weights = [cmath.exp(-1j * math.tau * FREQUENCY[side] * t / RATE) for t in range(BIN)]
+    real = tuple(w.real for w in weights)
+    imag = tuple(w.imag for w in weights)
+    result = [array("d"), array("d")]
     with wave.open(str(path), "rb") as f:
         if (f.getframerate(), f.getnchannels(), f.getsampwidth(), f.getcomptype()) != (RATE, 2, 2, "NONE"):
             raise ValueError("Expected stereo 16-bit PCM at 16000 Hz")
         if not LENGTH*BIN <= f.getnframes() <= 70*RATE:
             raise ValueError("Capture the full 62 s stimulus in a 62..70 s recording")
-        data = array("h", f.readframes(f.getnframes()))
-    if max(data) == 32767 or min(data) == -32768:
-        raise ValueError("Clipped input")
-    weights = [cmath.exp(-1j * math.tau * FREQUENCY[side] * t / RATE) for t in range(BIN)]
-    return [[abs(sum(x*w for x, w in zip(data[i+ch:i+2*BIN:2], weights)))
-             for i in range(0, len(data) - 2*BIN + 1, 2*BIN)] for ch in (0, 1)]
+        for start in range(0, f.getnframes(), 128*BIN):
+            frames = min(128*BIN, f.getnframes() - start)
+            data = f.readframes(frames)
+            if len(data) != frames*4:
+                raise ValueError("Truncated recording")
+            # Only aligned matches are 16-bit extrema. Check the partial last bin too.
+            for limit in (b"\xff\x7f", b"\x00\x80"):
+                if any(match.start()%2 == 0 for match in re.finditer(limit, data)):
+                    raise ValueError("Clipped input")
+            for row in struct.iter_unpack(f"={2*BIN}h", data[:frames//BIN*BIN*4]):
+                for ch, values in enumerate(result):
+                    x = row[ch::2]
+                    values.append(math.hypot(math.sumprod(x, real), math.sumprod(x, imag)))
+    # Subsequent slices (including the 60 s measurement interval) share storage.
+    return [memoryview(values) for values in result]
 
 
 def peak(ref, data, first, last):
     n = len(ref)
     mean = sum(ref) / n
     x = [v-mean for v in ref]
-    power = sum(v*v for v in x)
+    power = math.sumprod(x, x)
     best = (-1, first)
+    # Box each value once for the overlapping correlation windows.
+    samples = list(data[first:last+n])
     for pos in range(first, last+1):
-        y = data[pos:pos+n]
-        d = (sum(v*v for v in y) - sum(y)**2 / n) * power
+        y = samples[pos-first:pos-first+n]
+        d = (math.sumprod(y, y) - sum(y)**2 / n) * power
         if d > 0:
-            corr = sum(a*b for a, b in zip(x, y)) / math.sqrt(d)
+            corr = math.sumprod(x, y) / math.sqrt(d)
             if corr > best[0]:
                 best = (corr, pos)
     return best
@@ -74,7 +96,7 @@ def peak(ref, data, first, last):
 
 def align(pair, side):
     ref, out = pair
-    quality, index = peak(pattern(side)[:600], ref, 0, min(len(ref)-LENGTH, 800))
+    quality, index = peak(pattern(side, 600), ref, 0, min(len(ref)-LENGTH, 800))
     if quality < 0.65:
         raise ValueError("Reference signal missing or wrong direction")
     start = index + LEAD

@@ -241,6 +241,25 @@ static void test_path(unsigned a, unsigned b)
 int main(void)
 {
     assert(valid_body(silence));
+    // Compare the optimized CRC against the bit recurrence for varied scales.
+    uint8_t body[BODY] = {0xad};
+    for (unsigned i = 0; i < 65536; ++i) {
+        body[4] = i;
+        body[5] = i >> 8;
+        body[6] = i * 37;
+        body[7] = (i * 53) >> 8;
+        uint8_t crc = 0x0f;
+        for (int j = 1; j < 8; ++j) {
+            if (j == 3) continue;
+            crc ^= body[j];
+            for (int bit = 0; bit < 8; ++bit)
+                crc = (crc << 1) ^ (crc & 128 ? 0x1d : 0);
+        }
+        body[3] = crc;
+        assert(valid_body(body));
+        body[3] ^= 1;
+        assert(!valid_body(body));
+    }
     lost_half();
 #ifdef CONFIG_INTERCOM_PROBE
     diagnose_rejected_frames();

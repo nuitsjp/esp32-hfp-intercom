@@ -45,7 +45,13 @@ typedef enum { NONE, STARTING, FREE_SLOT, INQUIRY, CANCEL_SCAN, AUTHENTICATING,
                CHECK_MSBC, CHECK_DATA, ABORT_PAIR, RESET_LINKS, REMOVING } Job;
 static Job job;
 static uint32_t job_since;
-static Event candidates[MAX_FOUND];
+typedef struct {
+    esp_bd_addr_t addr;
+    char name[NAME_LEN+1];
+    int8_t rssi;
+    bool hfp;
+} Candidate;
+static Candidate candidates[MAX_FOUND];
 static unsigned found, pick;
 static bool authenticated, attached;
 static esp_bd_addr_t bonds[CONFIG_BT_SMP_MAX_BONDS], removing;
@@ -170,14 +176,17 @@ static void discovered_peer(const Event *e)
     unsigned i = 0;
     while (i < found && !same(candidates[i].addr, e->addr)) ++i;
     if (i == MAX_FOUND) return;
-    Event *c = &candidates[i];
+    Candidate *c = &candidates[i];
     if (i == found) {
-        *c = *e;
+        memcpy(c->addr, e->addr, sizeof c->addr);
+        memcpy(c->name, e->name, sizeof c->name);
+        c->rssi = e->value;
+        c->hfp = e->hfp;
         if (!c->name[0]) strcpy(c->name, "UNNAMED");
         ++found;
     } else {
         if (e->name[0]) memcpy(c->name, e->name, sizeof c->name);
-        if (e->value != 127) c->value = e->value;
+        if (e->value != 127) c->rssi = e->value;
         c->hfp |= e->hfp;
     }
 }
@@ -196,7 +205,7 @@ static void cancel_pair(const char *reason, bool disconnect)
 static void start_pair(void)
 {
     if (!read_bonds()) return;
-    Event *c = &candidates[pick];
+    Candidate *c = &candidates[pick];
     // A bonded device may reuse its key when opening the authenticated SLC.
     authenticated = bonded(c->addr);
     attached = false;
@@ -228,7 +237,7 @@ static bool speaker(esp_bd_addr_t addr, unsigned volume)
 
 static void pair_event(const Event *e, uint32_t now)
 {
-    Event *c = &candidates[pick];
+    Candidate *c = &candidates[pick];
     if (e->kind == CONTROL) {
         attached = e->value == ESP_HF_CONNECTION_STATE_SLC_CONNECTED;
         if (!attached) {
@@ -267,7 +276,7 @@ static void pair_event(const Event *e, uint32_t now)
 
 static void paired(uint32_t now)
 {
-    Event *c = &candidates[pick];
+    Candidate *c = &candidates[pick];
     Settings next = settings;
     memset(next.pending, 0, sizeof next.pending);
     if (!same(c->addr, settings.addr[slot]))
@@ -652,21 +661,25 @@ static void render(const Snapshot *s, uint32_t now)
                .action = page == TALKING ? talking[action] : actions[action],
                .slot = slot, .found = found, .pick = pick};
     for (int i = 0; i < SIDES; ++i) {
-        if (known & (1u << i)) p.name[i] = settings.name[i];
+        if (known & (1u << i)) memcpy(p.name[i], settings.name[i], sizeof p.name[i]);
         p.status[i] = status(i, s);
         p.volume[i] = settings.volume[i];
     }
-    if (page == VOLUME) p.seconds = 3 - (now - activity) / 1000;
+    if (page == VOLUME) p.seconds = (VOLUME_MS - (now - activity) + 999) / 1000;
     if (page == MENU && call.mode != CALL && (call.phase == ACTIVE || call.phase == PREPARING)) {
         p.checking = true;
         p.action = tests[call.mode];
     }
     if ((page == PICK || page == PAIRING) && pick < found) {
-        p.candidate = candidates[pick].name;
-        p.rssi = candidates[pick].value;
+        memcpy(p.candidate, candidates[pick].name, sizeof p.candidate);
+        p.rssi = candidates[pick].rssi;
         p.hfp = candidates[pick].hfp;
         p.checking = job == CHECK_MSBC || job == CHECK_DATA;
     }
+    // Names are snapshots. Only immutable labels are compared by address.
+    static Panel previous;
+    if (!memcmp(&previous, &p, sizeof p)) return;
+    memcpy(&previous, &p, sizeof p);
     display(&p);
 }
 

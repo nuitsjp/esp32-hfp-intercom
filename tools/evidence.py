@@ -2,12 +2,15 @@
 import argparse
 import csv
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 import re
 
 FIELDS = ("link handle role width ready rx bad valid relay tx fail done drop "
           "empty gap_ms max_age startup_ms bad_ms queued").split()
 ROUTED = ("PATH", "CALL")
+SIDE_START = (9, 9 + len(FIELDS))
+BAD_INDEX = tuple(start + FIELDS.index("bad") for start in SIDE_START)
 
 
 @dataclass
@@ -28,13 +31,17 @@ class Sample:
     sides: list
 
 
-def parse(line):
+def fields(line):
     v = line.split()
     if len(v) != 52 or v[0] != "IC2" or not re.fullmatch("[0-9a-f]{8}", v[1]):
         raise ValueError("bad IC2 record")
-    numbers = list(map(int, v[5:]))
-    sides = [dict(zip(FIELDS, numbers[i:i+19], strict=True)) for i in (9, 28)]
-    return Sample(v[1], int(v[2]), int(v[3]), v[4], *numbers[:9], sides)
+    return v[1], int(v[2]), int(v[3]), v[4], list(map(int, v[5:]))
+
+
+def parse(line):
+    boot, ms, epoch, mode, numbers = fields(line)
+    sides = [dict(zip(FIELDS, numbers[i:i+len(FIELDS)], strict=True)) for i in SIDE_START]
+    return Sample(boot, ms, epoch, mode, *numbers[:9], sides)
 
 
 def selected(mode):
@@ -127,7 +134,9 @@ def longest(lines, mode, *, strict=False):
 
 def probe_records(lines, run, sides):
     """Each EV 14 belongs to the next snapshot, including during preparation."""
-    events, counts, pending = [], [], {}
+    events, pending = [], {}
+    first = previous = None
+    count = 0
     for line in lines:
         if line.startswith(("INTERCOM", "INIT_ERROR")):
             raise SystemExit("FAIL probe: restart or initialization error")
@@ -147,24 +156,30 @@ def probe_records(lines, run, sides):
         if not line.startswith("IC2 "):
             continue
         try:
-            sample = parse(line)
+            # The window already holds the decoded sides. Check the second
+            # pass against the file without rebuilding two dicts per record.
+            boot, ms, _, _, numbers = fields(line)
         except ValueError:
             raise SystemExit("FAIL probe: unreadable sample")
-        if sample.boot != run[0].boot or sample.phase in (3, 4):
+        phase = numbers[0]
+        if boot != run[0].boot or phase in (3, 4):
             raise SystemExit("FAIL probe: earlier session or restart")
-        if sample.phase == 2:
-            if len(counts) >= len(run) or sample.ms != run[len(counts)].ms:
+        if phase == 2:
+            if count >= len(run) or ms != run[count].ms:
                 raise SystemExit("FAIL probe: earlier session or restart")
             for i in sides:
                 values = pending.get(i)
-                if (not values or min(values) < 0 or sum(values) != sample.sides[i]["bad"]
-                        or counts and any(x < y for x, y in zip(values, counts[-1][i]))):
-                    raise SystemExit(f"FAIL probe: error counters at {sample.ms}")
-            counts.append(pending)
+                if (not values or min(values) < 0 or sum(values) != numbers[BAD_INDEX[i]]
+                        or previous and any(x < y for x, y in zip(values, previous[i]))):
+                    raise SystemExit(f"FAIL probe: error counters at {ms}")
+            if not count:
+                first = pending
+            previous = pending
+            count += 1
         pending = {}
-    if len(counts) != len(run):
+    if count != len(run):
         raise SystemExit("FAIL probe: missing samples")
-    return events, counts[0], counts[-1]
+    return events, first, previous
 
 
 def verify_probe(lines, run, mode):
@@ -201,7 +216,7 @@ def verify_probe(lines, run, mode):
     # In 60-byte mode each callback accounts for a whole frame. A split frame
     # can straddle adjacent samples, so don't equate its packet and frame counts.
     if all(first.sides[i]["width"] == 60 for i in sides):
-        for a, b in zip(run, run[1:]):
+        for a, b in pairwise(run):
             def delta(i, key):
                 return b.sides[i][key] - a.sides[i][key]
             for i in sides:
